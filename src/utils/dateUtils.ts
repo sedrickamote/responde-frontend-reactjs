@@ -1,12 +1,5 @@
 /**
- * src/utils/dateUtils.ts
- * Unified Philippine Standard Time (PST / PHT, UTC+8, 'Asia/Manila') Utilities
- * 
- * Supports:
- * - 12-hour clock with AM/PM (e.g., "9:14 PM", "Oct 16, 2026", "10/16 9:14 PM")
- * - Header live clock with seconds (e.g., "9:14:18 PM")
- * - Full datetime strings (e.g., "Oct 16, 2026, 9:14 PM")
- * - Safe handling of null, undefined, ISO strings, timestamps, and relative time
+ * Date and time formatting helpers for Philippine Standard Time (PHT, UTC+8).
  */
 
 export const PHILIPPINE_TIMEZONE = 'Asia/Manila';

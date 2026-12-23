@@ -139,10 +139,10 @@ const features: FeatureCard[] = [
   },
 ];
 
-// Card dimensions and gap — single source of truth for both CSS and GSAP math
-const CARD_WIDTH = 320;  // px
-const CARD_HEIGHT = 380; // px (calibrated so bottom CTA & border remain fully visible on all viewports)
-const CARD_GAP = 56;     // px gap between every card (increased for more breathing room)
+// Card dimensions and spacing shared by CSS and GSAP scroll math
+const CARD_WIDTH = 320;
+const CARD_HEIGHT = 380;
+const CARD_GAP = 56;
 
 export default function Features() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -168,7 +168,7 @@ export default function Features() {
         start: 'top top',
         end: () => `+=${getScrollDistance()}`,
         pin: true,
-        scrub: 1.2,          // buttery lag tied to scroll velocity
+        scrub: 1.2,          // smooth scrub tied to scroll speed
         anticipatePin: 1,
         invalidateOnRefresh: true,
       },
@@ -242,7 +242,7 @@ export default function Features() {
         <div className="absolute bottom-1/4 -left-48 w-80 h-80 bg-[#F5F5F7] rounded-full blur-3xl" />
       </div>
 
-      {/* ── 1. Section Header (moved higher with compact vertical spacing) ── */}
+      {/* Section header */}
       <div className="relative z-10 text-center max-w-2xl mx-auto px-4 space-y-1.5 sm:space-y-2 mb-5 sm:mb-6 lg:mb-7">
         <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6E6E73] bg-[#F5F5F7] border border-[#E5E5EA] shadow-[0_1px_2px_rgba(0,0,0,0.02)] backdrop-blur-sm">
           <Sparkles className="w-3 h-3 text-[#6E6E73]" />
@@ -276,7 +276,7 @@ export default function Features() {
         />
       </div>
 
-      {/* ── 2. Infinite Horizontal Marquee ── */}
+      {/* Horizontal feature track */}
       <div className="relative w-full overflow-hidden">
         {/* Left fade-out mask */}
         <div
@@ -297,7 +297,7 @@ export default function Features() {
           }}
         />
 
-        {/* Scrolling track — 7 cards, no loop, scrolls once and stops */}
+        {/* Scrolling track (7 cards, stops at the last card) */}
         <div
           ref={trackRef}
           className="flex will-change-transform"
@@ -307,7 +307,7 @@ export default function Features() {
         </div>
       </div>
 
-      {/* ── 3. Scroll hint ── */}
+      {/* Scroll hint */}
       <p className="relative z-10 mt-3 sm:mt-4 text-center text-[10.5px] sm:text-xs text-slate-400 font-medium tracking-wide">
         Scroll to explore&nbsp;&middot;&nbsp;7 features
       </p>

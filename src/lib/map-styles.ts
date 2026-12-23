@@ -1,7 +1,6 @@
-// src/lib/map-styles.ts
-// MapLibre style configurations — OpenStreetMap tiles (free, no API key)
-// Dark mode achieved via CSS filter on the map canvas
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * MapLibre style configurations using OpenStreetMap tiles.
+ */
 
 import type { MapTheme } from '../types/geospatial';
 
@@ -53,20 +52,13 @@ export const DEFAULT_CENTER: [number, number] = [121.0214, 14.0966];
 /** Default zoom: shows Talisay municipality */
 export const DEFAULT_ZOOM = 12;
 
-/**
- * Default bearing: captured rotated view.
- * The reference screenshot's compass showed `rotate(21.1804deg)`, and MapLibre
- * renders the compass as `rotate(${-bearing}deg)`, so bearing = -21.1804.
- */
+/** Default map camera rotation angle */
 export const DEFAULT_BEARING = -21.1804;
 
-/** Default pitch: flat 2D (reference view shows no tilt) */
+/** Default pitch (flat 2D) */
 export const DEFAULT_PITCH = 0;
 
-/**
- * 3D perspective view: the default every time the Geospatial tab opens.
- * Pitched view centered slightly south so Talisay + Taal Lake frame nicely.
- */
+/** Default 3D perspective camera settings */
 export const DEFAULT_3D_CENTER: [number, number] = [121.02, 14.075];
 export const DEFAULT_3D_BEARING = -25;
 export const DEFAULT_3D_PITCH = 65;

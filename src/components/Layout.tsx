@@ -69,7 +69,7 @@ const BELL_SWING_VARIANTS: Variants = {
   },
 };
 
-// Prefetch map for lazy page chunks — loaded on demand when user hovers or presses navigation buttons
+// Prefetch lazy route chunks on link hover or press
 const ROUTE_PRELOADERS: Record<string, () => Promise<unknown>> = {
   '/dashboard': () => import('../pages/Dashboard'),
   '/incident-reports': () => import('../pages/IncidentReports'),
@@ -290,8 +290,7 @@ export default function Layout() {
     }
   }, [location.pathname, markTypeRead]);
 
-  // Keep notifications bold & highlighted while the notification panel is open.
-  // When the user closes the panel, mark ONLY the notifications that were actually scrolled/viewed as read.
+  // Keep unread styling while the panel is open, then mark viewed items read on close
   const prevNotifOpenRef = useRef(notifOpen);
   useEffect(() => {
     if (prevNotifOpenRef.current && !notifOpen) {
@@ -306,7 +305,7 @@ export default function Layout() {
     prevNotifOpenRef.current = notifOpen;
   }, [notifOpen, markMultipleRead]);
 
-  // Option A: Track notifications that enter the viewport (IntersectionObserver with 50% threshold)
+  // Track notifications that enter the dropdown viewport (50% visibility threshold)
   useEffect(() => {
     if (!notifOpen || !listContainerRef.current) return;
 
@@ -502,9 +501,9 @@ export default function Layout() {
           : "url('/DashboardBG.jpg')",
       }}
     >
-      {/* Ambient background glows for frosted glass refraction */}
+      {/* Background glow */}
 
-      {/* ─── SIDEBAR (Frosted Glass — Visible on Tablet/Desktop, Hidden on Cellphone) ─── */}
+      {/* Sidebar (tablet and desktop) */}
       <aside
         id="app-sidebar"
         className={`
@@ -579,7 +578,7 @@ export default function Layout() {
                 `}
                 title={item.label}
               >
-                {/* Active Sliding Pill with Apple Spring Physics */}
+                {/* Active nav pill */}
                 {active && (
                   <motion.div
                     layoutId="activeSidebarPill"
@@ -593,7 +592,7 @@ export default function Layout() {
                   />
                 )}
 
-                {/* Smooth Hover Highlight */}
+                {/* Hover highlight */}
                 {isHovered && (
                   <motion.div
                     layoutId="hoverSidebarPill"
@@ -676,8 +675,7 @@ export default function Layout() {
         </div>
       </aside>
 
-      {/* ─── MAIN CONTENT ─── */}
-      {/* left margin accounts for: 16px gap-left + sidebar width + 16px gap-right */}
+      {/* Main content area (offset by sidebar width and outer gaps) */}
       <main
         className={`
           flex-1 flex flex-col min-w-0 min-h-0 h-full transition-all duration-300
@@ -685,7 +683,7 @@ export default function Layout() {
           md:pb-4 lg:pb-4 md:pr-4 lg:pr-4
         `}
       >
-        {/* ─── FLOATING HEADER (Frosted Glass) ─── */}
+        {/* Top header */}
         {!isSettingsPage && (
           <div className="shrink-0 px-2 sm:px-4 md:px-0 md:pl-2 pt-3 sm:pt-4 z-[100] relative">
           <header className="
@@ -699,7 +697,7 @@ export default function Layout() {
             transition-all duration-300
           ">
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-              {/* Mobile Brand Logo (< md) — visible since sidebar is hidden on cellphone */}
+              {/* Mobile logo */}
               <Link to="/dashboard" className="flex items-center gap-2 md:hidden shrink-0 select-none">
                 <img
                   src="/Responde_Logo.png"
@@ -711,7 +709,7 @@ export default function Layout() {
                 </span>
               </Link>
 
-              {/* Desktop/Tablet Sidebar Collapse Toggle (>= md) */}
+              {/* Sidebar collapse toggle */}
               <button
                 id="sidebar-toggle-btn"
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -720,13 +718,13 @@ export default function Layout() {
               >
                 <Menu className="w-5 h-5" />
               </button>
-              {/* Global Search — Spotlight & Command Palette */}
+              {/* Global search */}
               <GlobalSearch />
             </div>
 
             <div className="flex items-center gap-4">
-              {/* ── Notification Bell ── */}
-              {/* Mobile Search Trigger Button (< sm) */}
+              {/* Notification bell and mobile search */}
+              {/* Mobile search trigger */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('open-global-search'))}
@@ -760,7 +758,7 @@ export default function Layout() {
                   </AnimatePresence>
                 </button>
 
-                {/* ── Notification Dropdown ── */}
+                {/* Notification dropdown */}
                 <AnimatePresence>
                   {notifOpen && (
                     <motion.div
@@ -779,7 +777,7 @@ export default function Layout() {
                       }}
                       className="origin-top-right fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-20 sm:top-full mt-0 sm:mt-2 w-auto sm:w-[420px] max-w-[calc(100vw-1.5rem)] sm:max-w-none bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.2),0_0_0_1px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.1)] z-[110] overflow-hidden flex flex-col"
                     >
-                      {/* ── Stage 1: Header (Ambatubazz Cascade) ── */}
+                      {/* Header */}
                       <motion.div
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -840,7 +838,7 @@ export default function Layout() {
                         </div>
                       </motion.div>
 
-                      {/* ── Stage 2: Filter Tabs (Segmented Control - Ambatubazz Cascade) ── */}
+                      {/* Filter tabs */}
                       <motion.div
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -916,7 +914,7 @@ export default function Layout() {
                         })}
                       </motion.div>
 
-                      {/* ── Stage 3: Notification List Viewport (Fixed Height, Staggered Reveal) ── */}
+                      {/* Notification list */}
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -986,7 +984,7 @@ export default function Layout() {
                         </AnimatePresence>
                       </motion.div>
 
-                      {/* ── Stage 4: Stable Footer (Ambatubazz Cascade) ── */}
+                      {/* Footer */}
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -1030,7 +1028,7 @@ export default function Layout() {
                   <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-120 group-hover:shadow-[0_0_8px_rgba(16,185,129,0.85)]" />
                 </button>
 
-                {/* Profile Dropdown (Ambatubazz Cascade) */}
+                {/* Profile dropdown */}
                 <AnimatePresence>
                   {profileOpen && (
                     <motion.div
@@ -1049,7 +1047,7 @@ export default function Layout() {
                       }}
                       className="origin-top-right absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_24px_60px_rgba(0,0,0,0.25)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.85)] z-[110] p-2.5 overflow-hidden flex flex-col"
                     >
-                      {/* ── Stage 1: Identity Card ── */}
+                      {/* User identity */}
                       <motion.div
                         initial={{ opacity: 0, x: 12 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -1116,7 +1114,7 @@ export default function Layout() {
                         )}
                       </motion.div>
 
-                      {/* ── Stage 2: Quick Actions ── */}
+                      {/* Quick actions */}
                       <motion.div
                         initial={{ opacity: 0, x: 12 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -1161,7 +1159,7 @@ export default function Layout() {
                         </button>
                       </motion.div>
 
-                      {/* ── Stage 3: Sign Out ── */}
+                      {/* Sign out */}
                       <motion.div
                         initial={{ opacity: 0, x: 12 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -1213,7 +1211,7 @@ export default function Layout() {
         </div>
       </main>
 
-      {/* ── Mobile Floating Bottom Navigation Bar (<768px) ── */}
+      {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile Navigation"
         className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-50 md:hidden max-w-lg mx-auto backdrop-blur-2xl backdrop-saturate-180 bg-white/90 dark:bg-slate-900/90 border border-white/70 dark:border-white/10 px-1.5 py-1.5 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.08)] transition-all duration-300"
@@ -1241,7 +1239,7 @@ export default function Layout() {
                 title={item.label}
                 aria-label={item.label}
               >
-                {/* Active Sliding Pill with Apple Spring Physics */}
+                {/* Active nav pill */}
                 {active && (
                   <motion.div
                     layoutId="floatingMobileActivePill"
@@ -1271,7 +1269,7 @@ export default function Layout() {
         </div>
       </nav>
 
-      {/* ── Global Toast Renderer ── */}
+      {/* Global toast notifications */}
       <div
         className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 items-end pointer-events-none"
         aria-live="polite"
@@ -1291,7 +1289,7 @@ export default function Layout() {
         </AnimatePresence>
       </div>
 
-      {/* ── Sign Out Confirmation Modal ── */}
+      {/* Sign out confirmation modal */}
       <SignOutModal
         isOpen={signOutModalOpen}
         onClose={() => {
@@ -1302,7 +1300,7 @@ export default function Layout() {
         user={user}
       />
 
-      {/* ── Delete Notification Confirmation Modal ── */}
+      {/* Delete notification confirmation modal */}
       <DeleteNotificationModal
         isOpen={confirmDeleteTarget !== null}
         target={confirmDeleteTarget}
@@ -1318,7 +1316,7 @@ export default function Layout() {
   );
 }
 
-// ── NotificationRow ───────────────────────────────────────────────────────────
+// Notification list item
 
 function NotificationRow({
   notification: n,
@@ -1373,7 +1371,7 @@ function NotificationRow({
       onMouseEnter={() => prefetchRoute(n.targetPath)}
       onPointerDown={() => prefetchRoute(n.targetPath)}
     >
-      {/* Icon squircle with micro-lift */}
+      {/* Notification icon */}
       <div
         className={`shrink-0 mt-0.5 w-8.5 h-8.5 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 ${
           !n.read
@@ -1509,7 +1507,7 @@ function NotificationRow({
   );
 }
 
-// ── GlobalToast ───────────────────────────────────────────────────────────────
+// Floating toast banner
 
 function GlobalToast({
   toast,
@@ -1549,12 +1547,12 @@ function GlobalToast({
         transition={{ duration: 0.32, ease: APPLE_DECEL_EASE }}
         className="pointer-events-auto relative w-full sm:w-[420px] rounded-3xl p-4.5 bg-white/95 dark:bg-[#150a0d]/95 backdrop-blur-2xl border border-red-500/25 dark:border-red-500/35 border-t-white/80 dark:border-t-red-400/20 shadow-[0_20px_50px_-10px_rgba(239,68,68,0.28),0_0_0_1px_rgba(239,68,68,0.08)] overflow-hidden"
       >
-        {/* Ambient radial emergency glow in top-left */}
+        {/* Emergency glow */}
         <div className="pointer-events-none absolute -top-12 -left-12 w-40 h-40 bg-red-500/15 dark:bg-red-500/20 rounded-full blur-2xl" />
 
         {/* Header Row: Beacon + Pill Badges + Close Button */}
         <div className="flex items-start gap-3 relative z-10">
-          {/* Apple-style Concentric Glowing Beacon */}
+          {/* Status beacon */}
           <div className="relative shrink-0 mt-0.5">
             <span className="absolute -inset-1 rounded-2xl bg-red-500/20 dark:bg-red-500/30 blur-xs" />
             <div className="relative w-10 h-10 rounded-2xl flex items-center justify-center bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-md shadow-red-500/30">
@@ -1592,7 +1590,7 @@ function GlobalToast({
             </h4>
           </div>
 
-          {/* Frosted Circular Close Button */}
+          {/* Close button */}
           <button
             onClick={() => onDismiss(toast.id)}
             className="relative shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer after:absolute after:-inset-2 after:content-['']"
@@ -1603,7 +1601,7 @@ function GlobalToast({
           </button>
         </div>
 
-        {/* Message Bubble: Frosted, high legibility */}
+        {/* Message text */}
         {toast.message && (
           <div className="mt-2.5 p-3 rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-normal line-clamp-2 select-text relative z-10">
             &ldquo;{toast.message}&rdquo;
@@ -1631,7 +1629,7 @@ function GlobalToast({
           </button>
         </div>
 
-        {/* Sleek Sub-millimeter Countdown Bar */}
+        {/* Auto-dismiss countdown bar */}
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-red-100 dark:bg-red-950/40 overflow-hidden">
           <motion.div
             className="h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500"
@@ -1708,7 +1706,7 @@ function GlobalToast({
   );
 }
 
-// ── Utility ───────────────────────────────────────────────────────────────────
+// Relative time helper
 
 function formatTimeAgo(date: Date): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -1720,7 +1718,7 @@ function formatTimeAgo(date: Date): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-// ── Delete Notification Confirmation Modal ─────────────────────────────────────
+// Delete notification confirmation dialog
 
 function DeleteNotificationModal({
   isOpen,

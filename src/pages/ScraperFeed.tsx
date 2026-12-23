@@ -44,14 +44,13 @@ interface ScrapedPost {
   };
 }
 
-// ── Toast Type ──
 interface Toast {
   id: number;
   message: string;
   type: "success" | "error" | "info";
 }
 
-// ── Apple Design Spring Physics & Motion ──
+// Animation settings
 const APPLE_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 const contentVariants: Variants = {
@@ -72,7 +71,6 @@ const contentVariants: Variants = {
 
 export const INACTIVITY_GAP_MS = 60 * 60 * 1000;
 
-// ── Apple Notification Toast Component ──
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), 3500);
@@ -115,7 +113,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
   );
 }
 
-// ── Format Supabase timestamp → Philippine Standard Time "M/D h:mm A" ──
+// Format timestamp to Philippine Standard Time
 function formatTimestamp(ts: string | null): string {
   return formatTimestampPHT(ts);
 }
@@ -237,7 +235,7 @@ function getInitialCachedPosts(): ScrapedPost[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
-  } catch {}
+  } catch { }
   return [];
 }
 
@@ -248,7 +246,7 @@ export default function ScraperFeed() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(() => initialCached[0]?.id || "");
 
-  // Structured (NLP Incidents only) vs Unstructured (Raw Stream with Noise)
+  // Structured incidents view vs raw comment stream
   const [viewMode, setViewMode] = useState<"structured" | "unstructured">(() => {
     try {
       return (localStorage.getItem("responde_scraper_view_mode") as any) || "structured";
@@ -261,7 +259,7 @@ export default function ScraperFeed() {
     setViewMode(mode);
     try {
       localStorage.setItem("responde_scraper_view_mode", mode);
-    } catch {}
+    } catch { }
   };
 
   // Track seen comments (persisted in localStorage)
@@ -282,7 +280,7 @@ export default function ScraperFeed() {
       next.add(id);
       try {
         localStorage.setItem('responde_seen_scraper_posts', JSON.stringify(Array.from(next)));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -316,7 +314,7 @@ export default function ScraperFeed() {
     setCurrentPage(1);
   }, [debouncedBarangay, debouncedType, debouncedUrgency, debouncedStatus, debouncedFromDate, debouncedToDate, viewMode]);
 
-  // -- Toast State --
+  // Toast state
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [toastIdCounter, setToastIdCounter] = useState(0);
   const showToast = (message: string, type: Toast["type"] = "info") => {
@@ -328,7 +326,7 @@ export default function ScraperFeed() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // -- Ref to prevent Strict Mode duplicate toasts --
+  // Guard against duplicate toasts in React Strict Mode
   const hasShownInitialToast = useRef(false);
 
   // Operator manual override: promote/demote between incident and noise
@@ -379,8 +377,8 @@ export default function ScraperFeed() {
       const nlpCategory: "Incident" | "Non-Incident" = isIncident ? "Incident" : "Non-Incident";
       const nlpReason = isIncident
         ? (normIntent === "Resource Request"
-            ? "Resource request intent detected requiring dispatch of supplies or assistance."
-            : "Emergency report intent detected from citizen social media post.")
+          ? "Resource request intent detected requiring dispatch of supplies or assistance."
+          : "Emergency report intent detected from citizen social media post.")
         : `Non-emergency citizen post (Intent: ${normIntent}).`;
 
       // Prioritize ML classified urgency and confidence stored in Supabase
@@ -419,7 +417,7 @@ export default function ScraperFeed() {
 
     try {
       sessionStorage.setItem(SCRAPER_FEED_CACHE_KEY, JSON.stringify(mapped));
-    } catch {}
+    } catch { }
 
     setPosts(mapped);
     if (mapped.length > 0) {
@@ -437,7 +435,7 @@ export default function ScraperFeed() {
   const postsCountRef = useRef(posts.length);
   postsCountRef.current = posts.length;
 
-  // -- Fetch directly from Supabase with resilient API fallback --
+  // Fetch scraped comments from database or API
   const fetchPosts = useCallback(async (isFirst = false, signal?: AbortSignal, forceRefresh = false) => {
     if (isFirst && postsCountRef.current === 0) {
       setLoading(true);
@@ -445,7 +443,6 @@ export default function ScraperFeed() {
     setError(null);
 
     try {
-      // 1. Fetch directly from Supabase fb_comments table
       const fbQuery = supabase
         .from('fb_comments')
         .select('id, post_id, user_name, comment_text, comment_date, comment_time, barangay, incident_type, intent, urgency, intent_confidence, urgency_confidence, incident_type_confidence, ml_status, needs_review, status, created_at')
@@ -593,7 +590,7 @@ export default function ScraperFeed() {
       try {
         const d = new Date(p.createdAt);
         if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
-      } catch {}
+      } catch { }
     }
     if (p.timestamp) {
       const parts = p.timestamp.split(' ')[0].split('/');
@@ -671,7 +668,7 @@ export default function ScraperFeed() {
     setSeenPostIds(allIds);
     try {
       localStorage.setItem('responde_seen_scraper_posts', JSON.stringify(Array.from(allIds)));
-    } catch {}
+    } catch { }
   };
 
   const unseenCount = useMemo(() => {
@@ -708,7 +705,7 @@ export default function ScraperFeed() {
     return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
   };
 
-  // ── Semantic Micro-Dot Status System (No Glaring Neon Blocks) ──
+  // Status badge styles
   const renderUrgencyBadge = (urgency: string) => {
     switch (urgency) {
       case "Critical":
@@ -851,7 +848,7 @@ export default function ScraperFeed() {
 
   return (
     <div className="scraper-soft flex flex-col flex-1 w-full lg:h-full lg:min-h-0 space-y-3 sm:space-y-3.5 relative">
-      {/* Toast Notifications — Top Right */}
+      {/* Toast notifications */}
       <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -863,30 +860,30 @@ export default function ScraperFeed() {
       </div>
 
       <StaggerContainer className="flex flex-col flex-1 space-y-3 sm:space-y-3.5 w-full lg:h-full lg:min-h-0">
-        {/* Stage 1: Top Page Header */}
+        {/* Page header */}
         <StaggerItem>
-      {/* ── Top Page Header (Unified Soft UI Design) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-10.5 sm:h-10.5 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-[#0071E3] dark:text-sky-400 flex items-center justify-center shrink-0 border border-blue-500/20 shadow-2xs">
-            <Globe className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h1 className="text-lg sm:text-[22px] font-semibold tracking-[-0.025em] leading-tight text-slate-900 dark:text-white">
-              Scraper Feed
-            </h1>
-            <p className="text-[11px] sm:text-xs font-normal tracking-[0.005em] text-slate-500/90 dark:text-slate-400/90 mt-0.5 leading-relaxed">
-              Social media ingestion <span className="text-slate-300 dark:text-slate-600 mx-1">·</span> Public monitoring &amp; NLP extraction
-            </p>
-          </div>
-        </div>
+          {/* Page header content */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 sm:w-10.5 sm:h-10.5 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-[#0071E3] dark:text-sky-400 flex items-center justify-center shrink-0 border border-blue-500/20 shadow-2xs">
+                <Globe className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />
+              </div>
+              <div>
+                <h1 className="text-lg sm:text-[22px] font-semibold tracking-[-0.025em] leading-tight text-slate-900 dark:text-white">
+                  Scraper Feed
+                </h1>
+                <p className="text-[11px] sm:text-xs font-normal tracking-[0.005em] text-slate-500/90 dark:text-slate-400/90 mt-0.5 leading-relaxed">
+                  Social media ingestion <span className="text-slate-300 dark:text-slate-600 mx-1">·</span> Public monitoring &amp; NLP extraction
+                </p>
+              </div>
+            </div>
 
-      </div>
+          </div>
         </StaggerItem>
 
-        {/* Stage 2: Filters Bar */}
+        {/* Filters bar */}
         <StaggerItem>
-          {/* Filters Bar — Soft tactile elevation with responsive collapsible filter drawer */}
+          {/* Filter controls container */}
           <div className={`${mobileView === 'detail' ? 'hidden md:block' : 'block'} relative z-30 backdrop-blur-xl bg-white/80 dark:bg-[#111827]/80 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] p-3 sm:p-4 transition-all`}>
             {/* Mobile Header Bar with Toggle & Active Filter Count (< md) */}
             <div className="flex items-center justify-between md:hidden mb-2.5">
@@ -919,7 +916,7 @@ export default function ScraperFeed() {
               )}
             </div>
 
-            {/* Filter Controls Row — collapsible on mobile, always visible on tablet & desktop */}
+            {/* Filter controls row */}
             <div className={`${mobileFiltersOpen ? 'flex' : 'hidden'} md:flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-200/60 dark:border-white/5`}>
               <div className="grid grid-cols-2 sm:grid-cols-4 md:flex md:flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto relative z-20">
                 <div className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 text-xs font-semibold shrink-0 border border-slate-200/50 dark:border-white/10">
@@ -982,11 +979,11 @@ export default function ScraperFeed() {
 
         </StaggerItem>
 
-        {/* Stage 3: Two Column Layout / Responsive Split-Pane */}
+        {/* Main split view */}
         <StaggerItem className="flex-1 lg:min-h-0 flex flex-col">
           {/* Two Column Layout / Responsive Split-Pane */}
           <div className="flex-1 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 lg:gap-6 lg:min-h-0 lg:h-full">
-            {/* LEFT: Post List — Soft Feed Sidebar */}
+            {/* Post list sidebar */}
             <div
               className={`
                 ${mobileView === 'detail' ? 'hidden md:flex' : 'flex'}
@@ -994,7 +991,7 @@ export default function ScraperFeed() {
                 min-h-[460px] md:min-h-0 h-full
               `}
             >
-              {/* Apple Segmented Switcher Header */}
+              {/* View mode switcher */}
               <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between shrink-0 bg-slate-50/40 dark:bg-white/[0.02] gap-2">
                 <div
                   role="tablist"
@@ -1006,11 +1003,10 @@ export default function ScraperFeed() {
                     role="tab"
                     aria-selected={viewMode === "structured"}
                     onClick={() => handleViewModeChange("structured")}
-                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] ${
-                      viewMode === "structured"
-                        ? "text-[#0071E3] dark:text-sky-300"
-                        : "text-slate-500 hover:text-[#0071E3] dark:text-slate-400 dark:hover:text-sky-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/30"
-                    }`}
+                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] ${viewMode === "structured"
+                      ? "text-[#0071E3] dark:text-sky-300"
+                      : "text-slate-500 hover:text-[#0071E3] dark:text-slate-400 dark:hover:text-sky-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/30"
+                      }`}
                   >
                     {viewMode === "structured" && (
                       <motion.div
@@ -1022,11 +1018,10 @@ export default function ScraperFeed() {
                     <span className="relative z-10 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-[#0071E3] dark:text-sky-400" strokeWidth={1.75} />
                       <span>Incidents</span>
-                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
-                        viewMode === "structured"
-                          ? "bg-[#0071E3] text-white"
-                          : "bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
-                      }`}>
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${viewMode === "structured"
+                        ? "bg-[#0071E3] text-white"
+                        : "bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                        }`}>
                         {incidentCount}
                       </span>
                     </span>
@@ -1037,11 +1032,10 @@ export default function ScraperFeed() {
                     role="tab"
                     aria-selected={viewMode === "unstructured"}
                     onClick={() => handleViewModeChange("unstructured")}
-                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] ${
-                      viewMode === "unstructured"
-                        ? "text-slate-900 dark:text-white"
-                        : "text-slate-500 hover:text-[#0071E3] dark:text-slate-400 dark:hover:text-sky-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/30"
-                    }`}
+                    className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] ${viewMode === "unstructured"
+                      ? "text-slate-900 dark:text-white"
+                      : "text-slate-500 hover:text-[#0071E3] dark:text-slate-400 dark:hover:text-sky-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/30"
+                      }`}
                   >
                     {viewMode === "unstructured" && (
                       <motion.div
@@ -1053,11 +1047,10 @@ export default function ScraperFeed() {
                     <span className="relative z-10 flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" strokeWidth={1.75} />
                       <span>All Posts</span>
-                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
-                        viewMode === "unstructured"
-                          ? "bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900"
-                          : "bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
-                      }`}>
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${viewMode === "unstructured"
+                        ? "bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900"
+                        : "bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                        }`}>
                         {rawCount}
                       </span>
                     </span>
@@ -1114,13 +1107,12 @@ export default function ScraperFeed() {
                           <button
                             type="button"
                             onClick={() => handleSelectPost(post.id)}
-                            className={`w-full text-left p-2.5 sm:p-3 rounded-xl transition-all duration-200 relative group active:scale-[0.985] cursor-pointer ${
-                              isSelected
-                                ? "bg-blue-500/[0.12] dark:bg-blue-500/[0.22] shadow-[0_2px_12px_rgba(0,113,227,0.14)] border border-blue-500/40 dark:border-blue-400/50 text-slate-900 dark:text-white"
-                                : !isSeen
+                            className={`w-full text-left p-2.5 sm:p-3 rounded-xl transition-all duration-200 relative group active:scale-[0.985] cursor-pointer ${isSelected
+                              ? "bg-blue-500/[0.12] dark:bg-blue-500/[0.22] shadow-[0_2px_12px_rgba(0,113,227,0.14)] border border-blue-500/40 dark:border-blue-400/50 text-slate-900 dark:text-white"
+                              : !isSeen
                                 ? "bg-blue-50/50 dark:bg-blue-950/25 border border-blue-200/70 dark:border-blue-900/50 hover:bg-blue-50/90 dark:hover:bg-blue-950/45 hover:border-blue-400/60 dark:hover:border-blue-400/50 hover:shadow-[0_4px_16px_rgba(0,113,227,0.12)] hover:-translate-y-0.5 text-slate-900 dark:text-white"
                                 : "hover:bg-blue-50/40 dark:hover:bg-blue-950/30 border border-transparent hover:border-blue-300/40 dark:hover:border-blue-500/30 hover:shadow-[0_2px_10px_rgba(0,113,227,0.08)] hover:-translate-y-0.5 text-slate-600 dark:text-slate-400 opacity-90"
-                            }`}
+                              }`}
                           >
                             {/* Sliding active indicator bar */}
                             {isSelected && (
@@ -1135,9 +1127,8 @@ export default function ScraperFeed() {
                               <div
                                 className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full ${getAvatarColor(
                                   post.author
-                                )} flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-xs ring-1 group-hover:scale-105 group-hover:ring-2 group-hover:ring-blue-400/70 dark:group-hover:ring-blue-400/70 transition-all duration-200 ${
-                                  !isSeen ? "ring-blue-400/80 dark:ring-blue-500/80" : "ring-black/5 dark:ring-white/10 opacity-80"
-                                }`}
+                                )} flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-xs ring-1 group-hover:scale-105 group-hover:ring-2 group-hover:ring-blue-400/70 dark:group-hover:ring-blue-400/70 transition-all duration-200 ${!isSeen ? "ring-blue-400/80 dark:ring-blue-500/80" : "ring-black/5 dark:ring-white/10 opacity-80"
+                                  }`}
                               >
                                 {post.avatar || (post.author ? post.author.charAt(0).toUpperCase() : "U")}
                               </div>
@@ -1151,11 +1142,10 @@ export default function ScraperFeed() {
                                       />
                                     )}
                                     <span
-                                      className={`text-xs sm:text-[13px] truncate tracking-tight transition-colors ${
-                                        !isSeen
-                                          ? "font-bold text-slate-900 dark:text-white"
-                                          : "font-semibold text-slate-700 dark:text-slate-300"
-                                      }`}
+                                      className={`text-xs sm:text-[13px] truncate tracking-tight transition-colors ${!isSeen
+                                        ? "font-bold text-slate-900 dark:text-white"
+                                        : "font-semibold text-slate-700 dark:text-slate-300"
+                                        }`}
                                     >
                                       {post.author}
                                     </span>
@@ -1187,11 +1177,10 @@ export default function ScraperFeed() {
                                   </span>
                                 </div>
                                 <p
-                                  className={`text-xs line-clamp-2 mb-2 leading-relaxed transition-colors ${
-                                    !isSeen
-                                      ? "font-medium text-slate-900 dark:text-slate-100"
-                                      : "font-normal text-slate-500 dark:text-slate-400"
-                                  }`}
+                                  className={`text-xs line-clamp-2 mb-2 leading-relaxed transition-colors ${!isSeen
+                                    ? "font-medium text-slate-900 dark:text-slate-100"
+                                    : "font-normal text-slate-500 dark:text-slate-400"
+                                    }`}
                                 >
                                   {post.rawText}
                                 </p>
@@ -1258,7 +1247,7 @@ export default function ScraperFeed() {
               )}
             </div>
 
-            {/* RIGHT: Post Detail — macOS Soft Inspector Style */}
+            {/* Post detail inspector */}
             <div
               className={`
                 ${mobileView === 'list' ? 'hidden md:flex' : 'flex'}
@@ -1279,7 +1268,7 @@ export default function ScraperFeed() {
                     {/* Header */}
                     <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between shrink-0 bg-slate-50/40 dark:bg-white/[0.02] gap-2">
                       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                        {/* Mobile Back Button (Apple iOS style < md) */}
+                        {/* Mobile back button */}
                         <button
                           type="button"
                           onClick={() => setMobileView('list')}
@@ -1330,7 +1319,7 @@ export default function ScraperFeed() {
                       }}
                     >
                       <StaggerContainer className="space-y-4 sm:space-y-5">
-                        {/* STRUCTURED VIEW: Highlight Extracted Entities First */}
+                        {/* Structured view: extracted incident details */}
                         {viewMode === "structured" ? (
                           <>
                             {/* Extracted Entities Grid */}
@@ -1461,7 +1450,7 @@ export default function ScraperFeed() {
                             </StaggerItem>
                           </>
                         ) : (
-                          /* RAW UNSTRUCTURED VIEW: Raw stream audit & technical details */
+                          /* Raw view: original post and payload details */
                           <>
                             {/* Raw Stream Post Box */}
                             <StaggerItem>

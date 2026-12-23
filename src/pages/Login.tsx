@@ -262,7 +262,7 @@ export default function Login() {
     }
   };
 
-  // ── Forgot Password Handlers ──
+  // Forgot password handlers
   const handleOpenForgotPassword = () => {
     setForgotIdentifier(identifier.trim());
     setErrorMessage('');
@@ -492,7 +492,7 @@ export default function Login() {
 
   return (
     <main className="relative h-screen h-[100dvh] w-full flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto select-none">
-      {/* Background Image with Soft Blur & Bright Overlay */}
+      {/* Background image and overlay */}
       <div className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden">
         <img
           src="/SignupBG.jpg"
@@ -511,7 +511,7 @@ export default function Login() {
       >
         <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-0">
 
-          {/* LEFT SIDE --- Form */}
+          {/* Left side: login form */}
           <div className="p-4 sm:p-6 md:p-6 lg:p-8 xl:p-9 flex flex-col justify-center min-h-[460px]">
             <div className="flex flex-col items-center text-center mb-3 sm:mb-4 lg:mb-5">
               <Link
@@ -572,9 +572,9 @@ export default function Login() {
               )}
             </AnimatePresence>
 
-            {/* STEP TRANSITIONS */}
+            {/* Step transitions */}
             <AnimatePresence mode="wait">
-              {/* STEP 1: CREDENTIALS */}
+              {/* Step 1: credentials */}
               {step === 'credentials' && (
                 <motion.div
                   key="step-credentials"
@@ -684,7 +684,7 @@ export default function Login() {
                 </motion.div>
               )}
 
-              {/* STEP 2: EMAIL VERIFICATION CODE (LOGIN OTP) */}
+              {/* Step 2: email OTP verification */}
               {step === 'otp' && (
                 <motion.div
                   key="step-otp"
@@ -773,7 +773,7 @@ export default function Login() {
                 </motion.div>
               )}
 
-              {/* STEP: FORGOT PASSWORD REQUEST */}
+              {/* Forgot password request */}
               {step === 'forgot_request' && (
                 <motion.div
                   key="step-forgot-request"
@@ -846,7 +846,7 @@ export default function Login() {
                 </motion.div>
               )}
 
-              {/* STEP: FORGOT PASSWORD RESET */}
+              {/* Forgot password reset */}
               {step === 'forgot_reset' && (
                 <motion.div
                   key="step-forgot-reset"
@@ -999,7 +999,7 @@ export default function Login() {
             </div>
           </div>
 
-          {/* RIGHT SIDE --- Image Panel */}
+          {/* Right side: illustration panel */}
           <div className="hidden md:flex relative w-full h-full min-h-[380px] lg:min-h-[440px] flex-col items-center justify-center overflow-hidden">
             <motion.img
               initial={{ scale: shouldReduceMotion ? 1 : 1.08, opacity: 0.8 }}

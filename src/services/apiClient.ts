@@ -1,13 +1,6 @@
 /**
- * src/services/apiClient.ts
- *
- * Resilient API client for Responde frontend with:
- * 1. Decoupled In-flight request deduplication (prevents multiple components firing duplicate requests
- *    without letting an unmounting caller cancel shared requests for active callers)
- * 2. Short-term in-memory response cache (8s TTL)
- * 3. Exponential backoff retry on HTTP 429 (Rate Limit) and transient network drops
- * 4. Per-caller AbortSignal integration to cancel only the caller's interest, canceling the underlying
- *    network fetch ONLY when all interested callers have aborted.
+ * Shared API client for Responde frontend.
+ * Handles in-memory caching, request deduplication, and automatic retries.
  */
 
 export interface ApiClientOptions extends RequestInit {
@@ -37,10 +30,10 @@ interface InFlightEntry<T = any> {
   subscribers: Set<InFlightSubscriber>;
 }
 
-// In-memory cache for GET responses
+// Cache for GET responses
 const queryCache = new Map<string, CacheEntry>();
 
-// In-flight pending requests map with decoupled subscriber tracking
+// Active requests shared across callers
 const inFlightRequests = new Map<string, InFlightEntry>();
 
 export class ApiError extends Error {
@@ -137,7 +130,7 @@ export async function apiRequest<T = any>(
 
   const cacheKey = `${method}:${url}:${token ? token.slice(-8) : 'anon'}`;
 
-  // 1. Check in-memory cache for GET
+  // Check cache for GET requests
   if (isGet && !forceRefresh && cacheTtlMs > 0) {
     const cached = queryCache.get(cacheKey);
     const now = Date.now();
@@ -146,12 +139,12 @@ export async function apiRequest<T = any>(
     }
   }
 
-  // If the caller's signal is already aborted before starting, fail fast
+  // If the caller cancelled before starting, fail fast
   if (signal?.aborted) {
     throw new DOMException('Aborted', 'AbortError');
   }
 
-  // 2. Manage in-flight deduplication with per-caller abort decoupling
+  // Reuse existing request if one is already in flight
   let entry = isGet ? inFlightRequests.get(cacheKey) : undefined;
   if (entry && entry.internalController.signal.aborted) {
     inFlightRequests.delete(cacheKey);
@@ -162,7 +155,7 @@ export async function apiRequest<T = any>(
     const internalController = new AbortController();
     const subscribers = new Set<InFlightSubscriber>();
 
-    // 3. Perform network call with exponential backoff on 429 or 503
+    // Run fetch with retry for rate limits (429) or temporary server issues (503)
     const executeCall = async (): Promise<T> => {
       let attempt = 0;
 
@@ -188,7 +181,7 @@ export async function apiRequest<T = any>(
             return json as T;
           }
 
-          // Handle Rate Limit (HTTP 429) or Service Overload (HTTP 503)
+          // Handle rate limits (429) or temporary server overload (503)
           if (response.status === 429 || response.status === 503) {
             const is429 = response.status === 429;
             const retryAfterHeader = response.headers.get('retry-after');
@@ -225,7 +218,7 @@ export async function apiRequest<T = any>(
             throw new ApiError(errMsg, response.status, is429);
           }
 
-          // Other HTTP error statuses
+          // Other HTTP errors
           const errJson = await response.json().catch(() => ({}));
           const message = errJson.error || errJson.message || `Request failed with status ${response.status}`;
           throw new ApiError(message, response.status, false);
@@ -234,7 +227,7 @@ export async function apiRequest<T = any>(
             throw err;
           }
 
-          // Network connection error - retry once or twice
+          // Retry transient network errors
           if (err.name === 'TypeError' && err.message.includes('fetch') && attempt < maxRetries) {
             attempt++;
             const delay = initialBackoffMs * Math.pow(1.5, attempt);
@@ -266,12 +259,12 @@ export async function apiRequest<T = any>(
     }
   }
 
-  // Non-GET requests run without subscriber wrapping
+  // Non-GET requests are not shared across callers
   if (!isGet) {
     return entry.promise;
   }
 
-  // Wrap the shared in-flight promise for this specific caller
+  // Attach caller's abort signal to the shared request
   return new Promise<T>((resolve, reject) => {
     const currentEntry = entry!;
     let sub: InFlightSubscriber;
@@ -279,7 +272,7 @@ export async function apiRequest<T = any>(
     const onAbort = () => {
       currentEntry.subscribers.delete(sub);
       if (import.meta.env.DEV) console.log(`[apiClient:AbortTrace] Caller signal aborted for ${path}. Remaining subscribers: ${currentEntry.subscribers.size}`);
-      // Cancel underlying fetch ONLY if all subscribers have aborted
+      // Only abort the network request if all callers have cancelled
       if (currentEntry.subscribers.size === 0) {
         if (import.meta.env.DEV) console.log(`[apiClient:AbortTrace] All subscribers aborted for ${path} - canceling underlying network fetch`);
         currentEntry.internalController.abort();

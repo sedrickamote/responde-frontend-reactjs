@@ -1,17 +1,8 @@
 /**
- * PageLoader — shared skeleton loading component
- *
- * Apple-grade soft shimmer skeletons matching the exact geometry, typography
- * rhythm, and card proportions of each page. Eliminates layout shift (CLS = 0)
- * when real data finishes hydrating.
- *
- * Usage (early-return pattern — never wraps real content):
- *
- *   if (loading) return <PageLoader variant="dashboard" />;
- *   return <RealContent />;
+ * Shared skeleton loader matching each page layout to prevent layout shift while loading.
+ * Return early when loading instead of wrapping page content.
  */
 
-// ── Skeleton atom ────────────────────────────────────────────────────────────
 function Bone({
   className = '',
   style,
@@ -26,19 +17,11 @@ function Bone({
   );
 }
 
-// ── Variant skeletons ────────────────────────────────────────────────────────
-
-/**
- * Mirrors Dashboard:
- * 1. Top personalized greeting header
- * 2. 4 raised stat cards (Total Incidents, Under Review, Verified Incidents, High Urgency)
- * 3. Main 2-column section (8-col Latest Reports table + 4-col Reports by Type bar chart)
- */
 function DashboardSkeleton() {
   return (
     <div className="dashboard-soft flex flex-col flex-1 min-h-0 w-full h-full relative" aria-busy="true" aria-label="Loading dashboard...">
       <div className="flex flex-col flex-1 min-h-0 space-y-4 sm:space-y-5 w-full h-full">
-        {/* ── Top Header Bar ── */}
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="space-y-1.5">
             <Bone className="h-7 w-48 rounded-xl" />
@@ -46,7 +29,7 @@ function DashboardSkeleton() {
           </div>
         </div>
 
-        {/* ── Row 1: 4 Raised Stat Cards ── */}
+        {/* Stat cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 shrink-0">
           {[...Array(4)].map((_, i) => (
             <div
@@ -66,14 +49,12 @@ function DashboardSkeleton() {
           ))}
         </div>
 
-        {/* ── Row 2: Main 2-Column Section (8-col Latest Reports & 4-col Reports by Type) ── */}
+        {/* Main two-column section */}
         <div className="grid grid-cols-12 gap-4 sm:gap-5 lg:gap-6 flex-1 min-h-0 w-full items-stretch">
-          {/* Left Column: Latest Reports Table (Col 8) */}
+          {/* Latest reports table */}
           <div className="col-span-12 lg:col-span-8 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] flex flex-col overflow-hidden h-full">
-            {/* Header Row */}
             <div className="p-4 sm:p-5 border-b border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <Bone className="h-5 w-32 rounded-lg" />
-              {/* Urgency Pill [All] [High] [Low] */}
               <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl gap-1">
                 <Bone className="h-6 w-10 rounded-lg" />
                 <Bone className="h-6 w-12 rounded-lg" />
@@ -112,9 +93,8 @@ function DashboardSkeleton() {
             </div>
           </div>
 
-          {/* Right Column: Reports by Type Card (Col 4) */}
+          {/* Reports by type chart */}
           <div className="col-span-12 lg:col-span-4 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] flex flex-col overflow-hidden h-full">
-            {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
               <Bone className="h-5 w-32 rounded-lg" />
               <div className="flex items-center gap-2">
@@ -153,12 +133,6 @@ function DashboardSkeleton() {
   );
 }
 
-/**
- * Mirrors MessengerBotLogs:
- * 1. Top Page Header with MessageSquare icon
- * 2. Filter Bar with responsive pill dropdowns
- * 3. 2-column split pane (5-col conversation list + 7-col chat feed & detail panel)
- */
 function MessengerSkeleton() {
   return (
     <div className="messenger-soft flex flex-col flex-1 min-h-0 space-y-3 sm:space-y-3.5 w-full h-full relative" aria-busy="true" aria-label="Loading messenger logs...">
@@ -279,12 +253,6 @@ function MessengerSkeleton() {
   );
 }
 
-/**
- * Mirrors ScraperFeed:
- * 1. Top Page Header with Globe icon
- * 2. Filter Bar
- * 3. 2-column split pane (5-col social post feed + 7-col post detail inspector)
- */
 function ScraperSkeleton() {
   return (
     <div className="scraper-soft flex flex-col flex-1 min-h-0 space-y-3 sm:space-y-3.5 w-full h-full relative" aria-busy="true" aria-label="Loading scraper feed...">
@@ -415,13 +383,6 @@ function ScraperSkeleton() {
   );
 }
 
-/**
- * Mirrors IncidentReports:
- * 1. Top Page Header with FileText icon
- * 2. 5 Tabs segmented control (Under Review, Incomplete, Verified, Resolved, Rejected)
- * 3. Filter Toolbar Card
- * 4. Pro Data Table Card with checkbox, status pills, and pagination footer
- */
 function IncidentsSkeleton() {
   return (
     <div className="incidents-soft flex flex-col flex-1 min-h-0 space-y-3 sm:space-y-3.5 w-full h-full relative" aria-busy="true" aria-label="Loading incident reports...">
@@ -437,7 +398,7 @@ function IncidentsSkeleton() {
           </div>
         </div>
 
-        {/* 5 Segmented Tabs (Under Review, Incomplete, Verified, Resolved, Rejected) */}
+        {/* Status tabs */}
         <div className="p-1 bg-slate-200/60 dark:bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-200/60 dark:border-white/5 flex flex-wrap sm:inline-flex items-center gap-1 shrink-0 self-start">
           {[
             { w: 'w-28' },
@@ -470,7 +431,7 @@ function IncidentsSkeleton() {
           </div>
         </div>
 
-        {/* Pro Data Table Card */}
+        {/* Reports table */}
         <div className="bg-white/90 dark:bg-[#111827]/90 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden flex flex-col flex-1 min-h-0">
           {/* Table Header Row */}
           <div className="px-4 sm:px-6 py-3.5 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-4">
@@ -525,12 +486,6 @@ function IncidentsSkeleton() {
   );
 }
 
-/**
- * Mirrors GeospatialMap:
- * 1. Top Command Toolbar with Header & Live Plotted Counters
- * 2. Filter & Layer Controls
- * 3. 2-column layout (3-col Left Incident Drawer + 9-col MapLibre Canvas Shell)
- */
 function GeospatialSkeleton() {
   return (
     <div
@@ -539,7 +494,7 @@ function GeospatialSkeleton() {
       aria-label="Loading geospatial map..."
     >
       <div className="flex flex-col flex-1 min-h-0 gap-3 sm:gap-4 h-full">
-        {/* Top Command Toolbar Panel — Exact mirror of SoftPanel (rounded-3xl glass) */}
+        {/* Map toolbar */}
         <div className="bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6)] p-4 sm:p-5 space-y-4 shrink-0">
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
@@ -581,9 +536,9 @@ function GeospatialSkeleton() {
           </div>
         </div>
 
-        {/* Main Canvas Deck Area (exact flex-row layout with 370px sidebar and flex-1 map) */}
+        {/* Sidebar and map canvas */}
         <div className="flex-1 min-h-[360px] sm:min-h-[460px] md:min-h-0 h-[calc(100dvh-18rem-env(safe-area-inset-bottom,0px))] md:h-full flex flex-row relative">
-          {/* Left Desktop Sidebar (exact width 370px, rounded-3xl) */}
+          {/* Desktop incident drawer */}
           <div className="w-[370px] shrink-0 h-full hidden lg:flex flex-col rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-2xl shadow-[0_16px_50px_rgba(15,23,42,0.06)] mr-4 overflow-hidden">
             {/* Sidebar Header & Tabs */}
             <div className="p-4 border-b border-slate-200/70 dark:border-white/10 space-y-3">
@@ -627,7 +582,7 @@ function GeospatialSkeleton() {
             </div>
           </div>
 
-          {/* Right Map Canvas Shell Container (flex-1 rounded-3xl with inner rounded-2xl map deck) */}
+          {/* Map canvas */}
           <div className="flex-1 min-w-0 h-full bg-white/90 dark:bg-[#111827]/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] p-2.5 sm:p-3 flex flex-col overflow-hidden min-h-0 relative">
             <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border border-slate-200/70 dark:border-white/10 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
               <div className="flex flex-col items-center gap-3 text-slate-400 dark:text-slate-600">
@@ -647,13 +602,6 @@ function GeospatialSkeleton() {
   );
 }
 
-/**
- * Mirrors Analytics:
- * 1. Top SoftCard Header & Filter Bar (rounded-3xl glass)
- * 2. 4-Stat Soft Metric Cards (grid-cols-2 lg:grid-cols-4 with horizontal flex)
- * 3. 2-column Charts Row (Barangay Bar Chart + Type Donut Chart, rounded-3xl glass)
- * 4. High-Risk Barangays 5-Column Table Card (rounded-3xl glass)
- */
 function AnalyticsSkeleton() {
   return (
     <div
@@ -661,7 +609,7 @@ function AnalyticsSkeleton() {
       aria-busy="true"
       aria-label="Loading analytics..."
     >
-      {/* 1. Header & Filter Bar Card (exact mirror of SoftCard rounded-3xl) */}
+      {/* Header and filters */}
       <div className="bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6)] p-5 md:p-6 space-y-5">
         {/* Title row */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -693,7 +641,7 @@ function AnalyticsSkeleton() {
         </div>
       </div>
 
-      {/* 2. 4-Stat Soft Metric Cards (matches real horizontal flex card layout) */}
+      {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 shrink-0">
         {[...Array(4)].map((_, i) => (
           <div
@@ -713,7 +661,7 @@ function AnalyticsSkeleton() {
         ))}
       </div>
 
-      {/* 3. 2-Column Charts Row (both cards rounded-3xl glass) */}
+      {/* Charts row */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Left Card: Incident Frequency per Barangay */}
         <div className="p-6 rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.06)] flex flex-col space-y-4">
@@ -763,7 +711,7 @@ function AnalyticsSkeleton() {
         </div>
       </div>
 
-      {/* 4. High-Risk Barangays 5-Column Table Card (rounded-3xl glass) */}
+      {/* High-risk barangays table */}
       <div className="p-5 sm:p-6 rounded-3xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.06)] space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -808,7 +756,6 @@ function AnalyticsSkeleton() {
   );
 }
 
-// ── Public component ─────────────────────────────────────────────────────────
 export type PageLoaderVariant = 'dashboard' | 'messenger' | 'scraper' | 'incidents' | 'geospatial' | 'analytics';
 
 interface PageLoaderProps {
@@ -816,11 +763,7 @@ interface PageLoaderProps {
 }
 
 /**
- * Render a content-shaped skeleton for the given page variant.
- * Use the early-return pattern — never wrap real content with this:
- *
- *   if (loading) return <PageLoader variant="dashboard" />;
- *   return <RealContent />;
+ * Renders a page-shaped loading skeleton for the requested variant.
  */
 export default function PageLoader({ variant }: PageLoaderProps) {
   if (variant === 'dashboard') return <DashboardSkeleton />;

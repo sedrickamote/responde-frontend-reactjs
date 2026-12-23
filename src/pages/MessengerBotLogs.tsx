@@ -28,7 +28,7 @@ export const INCIDENT_TYPE_CHOICES = [
   "Earthquake",
 ] as const;
 
-// -- NLP Analysis for Messenger Conversations --
+// Analysis types for Messenger conversations
 export interface ConvoNLPAnalysis {
   isIncident: boolean;
   confidence: number;
@@ -86,7 +86,7 @@ const DISTRESS_PHRASES = [
   "na-trap", "na-trapped", "bata pong inanod", "may bata pong", "may namatay"
 ];
 
-// Single keywords evaluated with whole-word token boundaries (prevents "simbahan" matching "baha")
+// Keywords matched with whole-word boundaries
 const DISTRESS_SINGLE_WORDS = new Set([
   // Trapped / danger
   "trapped", "trap", "natrap", "naipit", "ipit", "stuck",
@@ -129,13 +129,9 @@ export function checkMessageHasDistress(text?: string): boolean {
   const t = text.trim().toLowerCase();
   if (!t) return false;
 
-  // 1. Disqualify routine greetings
+  // Disqualify routine greetings, confirmations, and phone numbers
   if (ROUTINE_GREETING_RE.test(t)) return false;
-
-  // 2. Disqualify routine confirmations / acknowledgments
   if (ROUTINE_CONFIRM_RE.test(t)) return false;
-
-  // 3. Disqualify pure contact or phone number replies
   if (ROUTINE_PHONE_RE.test(t)) return false;
   const digitsOnly = t.replace(/[^0-9]/g, "");
   if (
@@ -151,22 +147,22 @@ export function checkMessageHasDistress(text?: string): boolean {
     return rx.test(t);
   });
 
-  // 4. Disqualify routine landmark descriptions if no urgent life-safety words
+  // Skip landmark descriptions unless urgent life-safety words are present
   if (ROUTINE_LANDMARK_RE.test(t) && !hasLifeSafety) {
     return false;
   }
 
-  // 5. Disqualify informational inquiries / questions if no urgent life-safety words
+  // Skip general inquiries unless urgent life-safety words are present
   if (ROUTINE_INQUIRY_RE.test(t) && !hasLifeSafety) {
     return false;
   }
 
-  // 6. Match high-confidence multi-word distress phrases
+  // Check multi-word distress phrases
   if (DISTRESS_PHRASES.some((phrase) => t.includes(phrase))) {
     return true;
   }
 
-  // 7. Token boundary matching for single words (avoids "simbahan" matching "baha")
+  // Check single keywords with word boundaries to avoid false substrings (e.g. "simbahan" vs "baha")
   const tokens = t.replace(/[^a-z0-9áéíóúñ\-\s]/g, " ").split(/\s+/).filter(Boolean);
   for (const token of tokens) {
     if (DISTRESS_SINGLE_WORDS.has(token)) return true;
@@ -228,7 +224,7 @@ export function analyzeConvoNLP(convo: Conversation): ConvoNLPAnalysis {
     (hasAnyDistressMessage || isExplicitIncidentIntent || (isExplicitIncidentType && !isExplicitNoiseIntent)) &&
     !(isExplicitNoiseIntent && !hasAnyDistressMessage);
 
-  // Strictly populate distressMessageIndices ONLY for confirmed incidents
+  // Only track distress indices for confirmed incidents
   const distressMessageIndices: number[] = isIncident ? genuineDistressIndices : [];
   const distressMessageIdx = distressMessageIndices.length > 0 ? distressMessageIndices[0] : -1;
 
@@ -331,17 +327,17 @@ export function analyzeConvoNLP(convo: Conversation): ConvoNLPAnalysis {
   };
 }
 
-// -- Helpers for Avatar and Message Previews --
+// Avatar and message preview helpers
 const AVATAR_PALETTE = [
-  "bg-[#1877F2]", // Sedrick Opulencia (Blue)
-  "bg-[#E53935]", // Maria Delos Santos (Red)
-  "bg-[#00897B]", // Joshua Reyes (Teal)
-  "bg-[#1E88E5]", // Angeline Cruz (Blue)
-  "bg-[#039BE5]", // Ferdinand Lim (Sky Blue)
-  "bg-[#E53935]", // Divina Aquino (Red)
-  "bg-[#43A047]", // 7th (Green)
-  "bg-[#5E35B1]", // Purple
-  "bg-[#FB8C00]", // Orange
+  "bg-[#1877F2]",
+  "bg-[#E53935]",
+  "bg-[#00897B]",
+  "bg-[#1E88E5]",
+  "bg-[#039BE5]",
+  "bg-[#E53935]",
+  "bg-[#43A047]",
+  "bg-[#5E35B1]",
+  "bg-[#FB8C00]",
 ];
 
 const NAME_COLOR_MAP: Record<string, string> = {
@@ -436,14 +432,13 @@ function formatMsgTime(timestamp?: string, convoTime?: string): string {
   return '3:07 AM';
 }
 
-// -- Toast Type --
 interface Toast {
   id: number;
   message: string;
   type: "success" | "error" | "info";
 }
 
-// -- Apple Design Spring Physics & Motion --
+// Animation settings
 const APPLE_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 const contentVariants: Variants = {
@@ -458,7 +453,6 @@ const contentVariants: Variants = {
   },
 };
 
-// -- Apple Notification Toast Component --
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), 3500);
@@ -510,7 +504,7 @@ export default function MessengerBotLogs() {
     refetchConversations,
   } = useBotConversations();
 
-  // Structured (NLP Incident Reports only) vs Unstructured (Raw Chat Logs)
+  // Filter by structured incident reports or raw conversation logs
   const [viewMode, setViewMode] = useState<"structured" | "unstructured">(() => {
     try {
       return (localStorage.getItem("responde_messenger_view_mode") as any) || "structured";
@@ -653,7 +647,7 @@ export default function MessengerBotLogs() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedId, handleCloseConversation]);
 
-  // -- Toast State --
+  // Toast state
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [toastIdCounter, setToastIdCounter] = useState(0);
   const showToast = (message: string, type: Toast["type"] = "info") => {
@@ -761,7 +755,7 @@ export default function MessengerBotLogs() {
       if (viewMode === "structured" && !isFilteringNone && !c.hasEmergencyReport) return false;
       if (viewMode === "unstructured" && c.hasEmergencyReport) return false;
 
-      // 1. Barangay filter
+      // Barangay filter
       if (debouncedBarangay !== "All Barangays") {
         const cBarangay = (c.barangay || "").toLowerCase().trim();
         const isNoneBarangay = !cBarangay || cBarangay === "none" || cBarangay === "unknown" || cBarangay === "unspecified" || cBarangay === "n/a" || cBarangay === "null" || cBarangay === "general";
@@ -772,7 +766,7 @@ export default function MessengerBotLogs() {
         }
       }
 
-      // 2. Type filter
+      // Type filter
       if (debouncedType !== "All Types") {
         const cType = (c.type || "").toLowerCase().trim();
         const nlpType = (c.nlp?.incidentType || "").toLowerCase().trim();
@@ -792,7 +786,7 @@ export default function MessengerBotLogs() {
         }
       }
 
-      // 3. Urgency filter
+      // Urgency filter
       if (debouncedUrgency !== "All Urgency") {
         const u = (c.nlp?.urgency || c.urgency || "").toLowerCase();
         const du = debouncedUrgency.toLowerCase();
@@ -802,12 +796,12 @@ export default function MessengerBotLogs() {
         if (du === "low" && u !== "low") return false;
       }
 
-      // 4. Status filter
+      // Status filter
       if (debouncedStatus !== "All Status" && c.status?.toLowerCase() !== debouncedStatus.toLowerCase()) {
         return false;
       }
 
-      // 5. Date filter
+      // Date filter
       if (debouncedFromDate) {
         const dStr = getConvoDateString(c);
         if (dStr && dStr < debouncedFromDate) return false;
@@ -913,7 +907,7 @@ export default function MessengerBotLogs() {
     }
   };
 
-  // Skeleton — shown only on initial cold load before any conversations exist
+  // Show skeleton only on initial load before conversations are hydrated
   if (loading && conversations.length === 0) {
     return <PageLoader variant="messenger" />;
   }
@@ -1148,7 +1142,7 @@ export default function MessengerBotLogs() {
     return distressNav.currentNumber < distressNav.total;
   }, [distressNav.total, distressNav.direction, distressNav.hasBelow, distressNav.currentNumber]);
 
-  // Step strictly distress by distress (1/N -> 2/N -> 3/N -> ...) so NO distress word is missed!
+  // Jump between distress keywords in conversation
   const handleJumpDirection = useCallback(
     (dir: 'up' | 'down') => {
       preferredDirectionRef.current = dir;
@@ -1168,21 +1162,21 @@ export default function MessengerBotLogs() {
 
       if (dir === 'down') {
         if (currentOrder < indices.length) {
-          // Advance strictly to the next distress message
+          // Move to the next distress message
           const nextIdx = indices[currentOrder];
           jumpToMessageIndex(nextIdx);
         } else {
-          // At the last distress message: STOP THERE! Keep last distress message in view.
+          // Stay at the last distress message
           jumpToMessageIndex(indices[indices.length - 1]);
         }
       } else {
         // dir === 'up'
         if (currentOrder > 1) {
-          // Step strictly back to the previous distress message
+          // Move to the previous distress message
           const prevIdx = indices[currentOrder - 2];
           jumpToMessageIndex(prevIdx);
         } else {
-          // At the first distress message: STOP THERE! Keep first distress message in view.
+          // Stay at the first distress message
           jumpToMessageIndex(indices[0]);
         }
       }
@@ -1202,14 +1196,14 @@ export default function MessengerBotLogs() {
     if (distressNav.currentNumber < indices.length) {
       handleJumpDirection('down');
     } else {
-      // Reached the bottom distress: stop there!
+      // Stay at the last distress message
       jumpToMessageIndex(indices[indices.length - 1]);
     }
   }, [selectedConversation, distressNav.currentNumber, jumpToMessageIndex, handleJumpDirection]);
 
   return (
     <div className="messenger-soft flex flex-col flex-1 min-h-0 space-y-3 sm:space-y-3.5 w-full h-full relative">
-      {/* Toast Notifications — Top Right */}
+      {/* Toast notifications */}
       <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -1221,7 +1215,7 @@ export default function MessengerBotLogs() {
       </div>
 
       <StaggerContainer className="flex flex-col flex-1 space-y-3 sm:space-y-3.5 w-full lg:h-full lg:min-h-0">
-        {/* ── Top Page Header (Unified Soft UI Design) ── */}
+        {/* Page header */}
         <StaggerItem>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3">
@@ -1241,7 +1235,7 @@ export default function MessengerBotLogs() {
           </div>
         </StaggerItem>
 
-        {/* Header & Filter Controls Bar — hidden on mobile chat view so chat gets 100% height */}
+        {/* Filter controls (hidden on mobile chat view so the thread uses full height) */}
         <StaggerItem className="relative z-40">
           <div
             className={`
@@ -1336,7 +1330,7 @@ export default function MessengerBotLogs() {
         {/* Two Column Layout / Responsive Split-Pane */}
         <StaggerItem className="flex-1 lg:min-h-0 flex flex-col">
           <div className="flex-1 flex flex-col md:flex-row gap-3 md:gap-4 lg:gap-6 lg:min-h-0 lg:h-full overflow-hidden">
-            {/* LEFT: Conversation List — Soft Messages Sidebar */}
+            {/* Conversation list sidebar */}
             <div
               className={`
                 ${mobileView === 'chat' && selectedConversation ? 'hidden md:flex' : 'flex'}
@@ -1346,7 +1340,7 @@ export default function MessengerBotLogs() {
                 transition-[width] duration-300 ease-in-out
               `}
             >
-              {/* Apple Segmented Stream Switcher Header */}
+              {/* View mode switcher */}
               <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between shrink-0 bg-slate-50/40 dark:bg-white/[0.02] gap-2">
                 <div
                   role="tablist"
@@ -1441,7 +1435,7 @@ export default function MessengerBotLogs() {
                 </div>
               </div>
 
-              {/* Scrollable Conversation List with Apple-grade Edge Fade */}
+              {/* Scrollable conversation list */}
               <div
                 className="flex-1 overflow-y-auto min-h-0 p-2 sm:p-2.5 pb-8 space-y-1.5 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
                 style={{
@@ -1638,7 +1632,7 @@ export default function MessengerBotLogs() {
               )}
             </div>
 
-            {/* RIGHT: Message Detail — macOS Soft Messages Style */}
+            {/* Conversation detail panel */}
             <AnimatePresence>
               {selectedConversation && (
                 <motion.div
@@ -1698,7 +1692,7 @@ export default function MessengerBotLogs() {
                         </div>
                       </div>
 
-                      {/* Apple Segmented 1-Click Status Switcher Capsule */}
+                      {/* Status switcher */}
                       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                           <span className="hidden sm:inline-flex items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 select-none">
@@ -1779,7 +1773,7 @@ export default function MessengerBotLogs() {
                       </div>
                     </div>
 
-                    {/* Messages — Apple Messages Thread with Edge Fade */}
+                    {/* Message thread */}
                     <div
                       ref={chatScrollRef}
                       onScroll={updateDistressNav}

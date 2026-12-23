@@ -54,7 +54,6 @@ import { BASE_INCIDENT_TYPES } from '../services/incidentService';
 
 export { BarangayBarChart, type BarangayBarChartProps };
 
-// ── Types ───────────────────────────────────────────────────────────────────
 export type AnalyticsReport = {
   id: string;
   barangay: string;
@@ -67,7 +66,6 @@ export type AnalyticsReport = {
   verifiedAt?: string | null;
 };
 
-// ── Design Tokens & Config ───────────────────────────────────────────────────
 const ACCENT_BLUE = '#2563EB';
 
 export const CANONICAL_INCIDENT_TYPES = [
@@ -185,7 +183,7 @@ const TYPE_CONFIG: Record<
 
 const URGENCY_WEIGHT: Record<string, number> = { Critical: 4, High: 3, Moderate: 2, Low: 1 };
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
+// Helpers
 export function normalizeIncidentType(type?: string | null): string {
   const norm = (type || '').trim().toLowerCase();
   if (norm.includes('earthquake') || norm.includes('lindol')) {
@@ -238,7 +236,7 @@ function daysBefore(n: number): Date {
   return d;
 }
 
-// ── Soft UI Evolution Card Component ─────────────────────────────────────────
+// Shared card container
 function SoftCard({
   children,
   className = '',
@@ -295,7 +293,7 @@ function SectionHeader({
   );
 }
 
-// ── Custom Tooltips ──────────────────────────────────────────────────────────
+// Chart tooltips
 interface TooltipPayloadItem {
   value?: number | string;
   name?: string;
@@ -343,7 +341,7 @@ function PieTooltip({ active, payload }: CTP) {
   );
 }
 
-// ── Main Component ────────────────────────────────────────────────────────────
+// Analytics page component
 function getDominantNeedMeta(type: string) {
   const norm = (type || '').toLowerCase();
   if (norm.includes('fire') || norm.includes('sunog')) {
@@ -391,14 +389,12 @@ function getDominantNeedMeta(type: string) {
 export default function Analytics() {
   const { reports, loading: reportsLoading, error: reportsError, refreshReports } = useReports();
   const location = useLocation();
-  // MANDATORY FLOW: Incident Report -> Geospatial -> Analytics
-  // Analytics MUST ONLY compute from Geospatial verified data (verified by system users).
+  // Analytics computes verified incident report data
   const data = useMemo(
     () => (reports as AnalyticsReport[]).filter((r) => r.status === 'verified'),
     [reports]
   );
 
-  // ── Filter state ────────────────────────────────────────────────────────
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [barangayFilter, setBarangayFilter] = useState('All Barangays');
@@ -480,7 +476,7 @@ export default function Analytics() {
     return null;
   };
 
-  // ── Filtered data (used across KPI cards, volume chart, high-risk table, recommendations) ──
+  // Filtered dataset based on active controls
   const filtered = useMemo(() => {
     return data.filter(r => {
       if (!isBarangayMatch(r.barangay, effectiveBarangay)) return false;
@@ -532,7 +528,7 @@ export default function Analytics() {
     });
   }, [data, effectiveBarangay, sourceFilter, fromDate, toDate]);
 
-  // ── Stats ────────────────────────────────────────────────────────────────
+  // Summary metrics
   const stats = useMemo(() => {
     const today = new Date();
     const todayStr = `${today.getMonth() + 1}/${today.getDate()}`;
@@ -565,7 +561,7 @@ export default function Analytics() {
     };
   }, [filtered, reports]);
 
-  // ── Donut & Bar chart data for Incident Types ──
+  // Incident type chart data
   const typeChartData = useMemo(() => {
     const counts: Record<string, number> = {};
     CANONICAL_INCIDENT_TYPES.forEach((t) => {
@@ -582,7 +578,7 @@ export default function Analytics() {
     }));
   }, [reportsForTypeChart]);
 
-  // ── Volume line chart ────────────────────────────────────────────────────
+  // Volume over time chart data
   const volumeChartData = useMemo(() => {
     const days = volumeRange === '7d' ? 7 : volumeRange === '30d' ? 30 : 90;
     const cutoff = daysBefore(days);
@@ -607,7 +603,7 @@ export default function Analytics() {
       .map(([date, count]) => ({ date, count }));
   }, [filtered, volumeRange]);
 
-  // ── Risk table ───────────────────────────────────────────────────────────
+  // High-risk barangays table data
   const riskData = useMemo(() => {
     const grouped: Record<
       string,
@@ -680,7 +676,7 @@ export default function Analytics() {
     };
   }), [riskData]);
 
-  // ── Actions ──────────────────────────────────────────────────────────────
+  // Export handlers
   const exportCSV = useCallback(() => {
     const headers = ['Barangay', 'Incident Type', 'Urgency', 'Source', 'Status', 'Time'];
     const rows = filtered.map(r => [r.barangay, r.type, r.urgency, r.source, r.status, r.time]);
@@ -721,7 +717,7 @@ export default function Analytics() {
 
   const hasActiveFilters = activeFilterCount > 0;
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render layout
   if (loading) return <PageLoader variant="analytics" />;
   if (!loading && reportsError && data.length === 0) {
     return (
@@ -749,7 +745,7 @@ export default function Analytics() {
         animate="visible"
         className="w-full space-y-6 pb-0"
       >
-          {/* ── 1. PAGE HEADER & FILTER BAR ── */}
+          {/* Page header and filter bar */}
           <motion.div variants={itemVariants} className="relative z-50">
             <SoftCard className="p-5 md:p-6 space-y-5 relative z-50">
               {/* Title and Primary Actions */}
@@ -889,7 +885,7 @@ export default function Analytics() {
             </motion.div>
           )}
 
-          {/* ── 2. 4-STAT SOFT METRIC CARDS ── */}
+          {/* Summary stat cards */}
           <motion.div variants={itemVariants} className="relative z-10">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 shrink-0">
               {[
@@ -978,7 +974,7 @@ export default function Analytics() {
             </div>
           </motion.div>
 
-          {/* ── 3. ROW: BARANGAY BAR + DONUT ── */}
+          {/* Barangay frequency and incident type charts */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 relative z-10">
             {/* Incident Frequency per Barangay */}
             <motion.div variants={itemVariants} className="h-full">
@@ -1115,7 +1111,7 @@ export default function Analytics() {
                         </ResponsiveContainer>
                       ) : (
                         <div className="relative w-full h-full flex items-center justify-center">
-                          {/* Pulsing ambient halo behind donut core — dynamically glows with hovered or active category color */}
+                          {/* Ambient halo matching hovered or selected category */}
                           <motion.div
                             animate={{
                               scale: hoveredType || activeType ? [1.02, 1.15, 1.02] : [0.94, 1.08, 0.94],
@@ -1271,7 +1267,7 @@ export default function Analytics() {
                               </span>
                             </div>
                           </div>
-                          {/* Animated Miniature Progress Indicator with color glow */}
+                          {/* Category share bar */}
                           <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-700/60 overflow-hidden relative">
                             <motion.div
                               initial={{ width: 0 }}
@@ -1293,7 +1289,7 @@ export default function Analytics() {
             </motion.div>
           </div>
 
-          {/* ── 4. INCIDENT VOLUME TIME-SERIES ── */}
+          {/* Incident volume over time */}
           <motion.div variants={itemVariants} className="relative z-10">
             <SoftCard className="p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -1304,7 +1300,7 @@ export default function Analytics() {
                   iconColor="#0071E3"
                 />
 
-                {/* Soft Segmented Control with glowing blue hover effects */}
+                {/* Time range selector */}
                 <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-2xl shrink-0 border border-slate-200/60 dark:border-white/5 shadow-inner self-start sm:self-auto backdrop-blur-md">
                   {(['7d', '30d', '3m'] as const).map((r) => {
                     const isActive = volumeRange === r;
@@ -1382,7 +1378,7 @@ export default function Analytics() {
             </SoftCard>
           </motion.div>
 
-          {/* ── 5. SOURCE CHANNELS BREAKDOWN (Presentable Glassmorphic Cards) ── */}
+          {/* Source channels breakdown */}
           <motion.div variants={itemVariants} className="relative z-10">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {[
@@ -1452,7 +1448,7 @@ export default function Analytics() {
             </div>
           </motion.div>
 
-          {/* ── 6. HIGH-RISK BARANGAYS RANKING (Minimalist iOS Priority Table) ── */}
+          {/* High-risk barangays table */}
           <motion.div variants={itemVariants} className="relative z-10">
             <SoftCard className="p-5 sm:p-6 h-full flex flex-col">
               <SectionHeader
@@ -1507,7 +1503,7 @@ export default function Analytics() {
                                 key={item.barangay}
                                 className="border-b border-slate-100/80 dark:border-white/5 last:border-b-0 hover:bg-slate-50/70 dark:hover:bg-white/[0.025] transition-colors duration-150 group"
                               >
-                                {/* 1. Ranked Barangay & Sector */}
+                                {/* Ranked barangay */}
                                 <td className="py-3.5 px-4 sm:px-5 whitespace-nowrap">
                                   <div className="flex items-center gap-3">
                                     <span
@@ -1532,7 +1528,7 @@ export default function Analytics() {
                                   </div>
                                 </td>
 
-                                {/* 2. Reports & Recessed Incident Density Bar */}
+                                {/* Report count and density bar */}
                                 <td className="py-3.5 px-4 whitespace-nowrap">
                                   <div className="space-y-1.5 min-w-[130px] max-w-[180px]">
                                     <div className="flex items-center justify-between text-xs">
@@ -1552,7 +1548,7 @@ export default function Analytics() {
                                   </div>
                                 </td>
 
-                                {/* 3. High Urgency Count Pill */}
+                                {/* High-urgency count */}
                                 <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                   {item.high > 0 ? (
                                     <span className="inline-flex items-center justify-center gap-1.5 w-[84px] py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shadow-2xs tabular-nums">
@@ -1567,7 +1563,7 @@ export default function Analytics() {
                                   )}
                                 </td>
 
-                                {/* 4. Risk Priority Apple Pill */}
+                                {/* Risk priority badge */}
                                 <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                   <span
                                     className={`inline-flex items-center justify-center gap-1.5 w-[86px] py-0.5 rounded-full text-xs font-medium border shadow-2xs ${
@@ -1595,7 +1591,7 @@ export default function Analytics() {
                                   </span>
                                 </td>
 
-                                {/* 5. Dominant Need Pill */}
+                                {/* Dominant need badge */}
                                 <td className="py-3.5 px-4 sm:px-5 text-center whitespace-nowrap">
                                   <span className={`inline-flex items-center justify-center w-[92px] py-0.5 rounded-full text-xs font-semibold border shadow-2xs ${need.pill}`}>
                                     <span>{need.label}</span>
@@ -1619,7 +1615,7 @@ export default function Analytics() {
             </SoftCard>
           </motion.div>
 
-          {/* ── 7. PRESCRIPTIVE RECOMMENDATIONS ── */}
+          {/* Prescriptive recommendations */}
           <motion.div variants={itemVariants} className="relative z-10">
             <SoftCard className="p-6 relative overflow-hidden bg-gradient-to-br from-amber-500/[0.03] via-blue-500/[0.02] to-slate-50/50 dark:from-amber-950/20 dark:via-slate-900/90 dark:to-slate-900/80 border-amber-500/20 dark:border-amber-500/20 shadow-sm">
               {/* Subtle ambient light glow orbs */}
@@ -1695,7 +1691,7 @@ export default function Analytics() {
                       transition={{ type: 'spring', stiffness: 450, damping: 25 }}
                       className={`group relative overflow-hidden rounded-2xl border ${cardTheme.border} p-5 ${cardTheme.bg} backdrop-blur-md transition-all duration-300 flex flex-col justify-between cursor-default shadow-xs ${cardTheme.hover}`}
                     >
-                      {/* Top Accent Gradient Bar with Hover Expansion */}
+                      {/* Top accent bar */}
                       <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${cardTheme.topBar} opacity-85 group-hover:opacity-100 group-hover:h-1.5 transition-all duration-300`} />
 
                       <div>

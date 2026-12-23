@@ -125,8 +125,7 @@ function SectionHeader({
 }
 
 /**
- * Modern fluid wave bar with dual counter-flowing waves,
- * specular top highlight, and hover glow for Barangay frequency.
+ * Bar component with liquid wave animation for barangay metrics.
  */
 function BarangayModernWaveBar(props: any) {
   const { x, y, width, height, payload, activeBarangay } = props;
@@ -145,7 +144,7 @@ function BarangayModernWaveBar(props: any) {
   const r = Math.min(6, w / 2, h / 2);
   const bottomY = y + h;
 
-  // Fluid water wave amplitude
+  // Bar wave amplitude
   const amp = Math.min(3.6, Math.max(1.8, Math.min(h * 0.1, w * 0.11)));
   const waveY = y + amp + 1;
 
@@ -190,7 +189,7 @@ function BarangayModernWaveBar(props: any) {
       </defs>
 
       <g clipPath={`url(#${clipId})`}>
-        {/* Secondary counter-flowing water wave */}
+        {/* Secondary wave layer */}
         <path d={buildWavePath(waveY - amp * 0.4, amp * 0.85)} fill={color} fillOpacity={0.42}>
           <animateTransform
             attributeName="transform"
@@ -202,7 +201,7 @@ function BarangayModernWaveBar(props: any) {
           />
         </path>
 
-        {/* Primary flowing wave surface */}
+        {/* Primary wave surface */}
         <path d={buildWavePath(waveY, amp)} fill={color} fillOpacity={1}>
           <animateTransform
             attributeName="transform"
@@ -214,7 +213,7 @@ function BarangayModernWaveBar(props: any) {
           />
         </path>
 
-        {/* Specular curved light sheen along upper crest */}
+        {/* Top highlight sheen */}
         <path
           d={`M ${x + r},${y + 1.5} Q ${x + w * 0.5},${y + 1} ${x + w - r},${y + 1.5}`}
           fill="none"

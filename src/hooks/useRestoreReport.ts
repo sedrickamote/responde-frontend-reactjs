@@ -3,7 +3,6 @@ import { isReportIncomplete, formatReportCode } from '../services/incidentServic
 
 /**
  * Restores a rejected report back to the review queue.
- * Shared by the review modal and the reports table (which passes its own notify).
  */
 export function useRestoreReport(notify: (message: string, type?: 'success' | 'error' | 'info') => void) {
   const { reports, contextUpdateReport } = useReports();

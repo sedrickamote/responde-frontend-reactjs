@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Apple Typography Stack */
+  /* Typography */
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -10,14 +10,14 @@
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   font-optical-sizing: auto;
 
-  /* Apple System Colors */
+  /* System colors */
   --apple-headline: #1D1D1F;
   --apple-subhead: #424245;
   --apple-body: #6E6E73;
   --apple-caption: #86868B;
   --apple-hairline: rgba(0, 0, 0, 0.08);
 
-  /* Emil Kowalski Custom Easing Curves */
+  /* Transition easing curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -31,13 +31,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tactile button press feedback */
+/* Button press feedback */
 button:not(:disabled),
 [role="button"] {
   transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
 }
 
-/* Hide scrollbars everywhere but keep scrolling functional */
+/* Hide scrollbars while keeping scroll behavior */
 * {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -47,7 +47,7 @@ button:not(:disabled),
   display: none;
 }
 
-/* Custom sleek scrollbar for scrollable dropdown menus */
+/* Custom scrollbar for dropdown menus */
 .dropdown-scroll {
   scrollbar-width: thin !important;
   scrollbar-color: rgba(156, 163, 175, 0.4) transparent !important;
@@ -68,9 +68,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Settings)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Settings page theme tokens */
 
 .settings-soft {
   --soft-surface: #FFFFFF;
@@ -112,9 +110,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Analytics)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Analytics page theme tokens */
 
 .analytics-soft {
   --soft-surface: #FFFFFF;
@@ -156,9 +152,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Geospatial)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Geospatial page theme tokens */
 
 .geospatial-soft {
   --soft-surface: #FFFFFF;
@@ -200,9 +194,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Scraper Feed)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Scraper Feed page theme tokens */
 
 .scraper-soft {
   --soft-surface: #FFFFFF;
@@ -244,9 +236,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Messenger Bot Logs)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Messenger Bot Logs page theme tokens */
 
 .messenger-soft {
   --soft-surface: #FFFFFF;
@@ -288,9 +278,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Incident Reports)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Incident Reports page theme tokens */
 
 .incidents-soft {
   --soft-surface: #FFFFFF;
@@ -332,9 +320,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SOFT UI EVOLUTION SCOPED DESIGN TOKENS (Dashboard)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Dashboard page theme tokens */
 
 .dashboard-soft {
   --soft-surface: #FFFFFF;
@@ -376,7 +362,7 @@ button:not(:disabled),
 }
 
 
-/* MDRRMO Talisay Command Center Radar Pulse */
+/* MDRRMO Talisay headquarters map pulse */
 @keyframes mdrrmo-radar-wave {
   0% {
     transform: scale(0.5);
@@ -426,7 +412,7 @@ button:not(:disabled),
   animation: mdrrmo-beacon-glow 2.5s ease-in-out infinite;
 }
 
-/* Always keep MDRRMO marker on top of all pins, clusters & labels */
+/* Keep MDRRMO marker above pins, clusters, and labels */
 .mdrrmo-marker-wrapper {
   z-index: 999999 !important;
   position: relative;
@@ -483,9 +469,7 @@ button:not(:disabled),
   z-index: 31;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   GEOSPATIAL BARANGAY MAP LABELS & GLOW EFFECTS
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Geospatial barangay map labels and highlights */
 .barangay-map-label-wrapper {
   pointer-events: auto;
   cursor: pointer;
@@ -532,9 +516,7 @@ button:not(:disabled),
 }
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   PROTOTYPE ANIMATIONS & HOVER STYLES (from video / prototype)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Auth page animations and button hover effects */
 
 @keyframes spin {
   to {
@@ -560,7 +542,7 @@ button:not(:disabled),
   animation: spin 6s linear infinite;
 }
 
-/* Logo Interactive Hover Tilt */
+/* Logo hover tilt */
 .glogo {
   transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -569,7 +551,7 @@ button:not(:disabled),
   transform: rotate(-8deg) scale(1.1);
 }
 
-/* Sign In Button Shimmer & Lift */
+/* Sign-in button shimmer and lift */
 .btnfx {
   position: relative;
   overflow: hidden;
@@ -600,7 +582,7 @@ button:not(:disabled),
   transform: scale(0.97);
 }
 
-/* Google Sign In Lift & 360-degree SVG Spin */
+/* Google sign-in button hover animation */
 .lift {
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
@@ -626,7 +608,7 @@ button:not(:disabled),
   transform: rotate(360deg) scale(1.15);
 }
 
-/* Sidebar Brand Logo — Fluid Floating Lift & Pulse Halo */
+/* Sidebar brand logo hover animation */
 @keyframes sidebarLogoFloat {
   0%, 100% {
     transform: translateY(-2px) scale(1.08);
@@ -645,7 +627,7 @@ button:not(:disabled),
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.28), 0 10px 24px rgba(37, 99, 235, 0.48);
 }
 
-/* Navigation Drawer Links — SVG-Part Mechanical Micro-Interactions (No Generic Zoom/Tilt) */
+/* Navigation icon hover animations */
 @keyframes navDocLineScan {
   0% {
     transform: scaleX(0.2);
@@ -726,7 +708,7 @@ button:not(:disabled),
   filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.28));
 }
 
-/* 1. Dashboard (LayoutDashboard) — 4 Bento grid tiles expand outward in 4 directions */
+/* Dashboard icon */
 .navlink[data-nav-item="/dashboard"] svg rect {
   transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -746,7 +728,7 @@ button:not(:disabled),
   transition-delay: 75ms;
 }
 
-/* 2. Incident Reports (FileText) — Page lifts slightly while inner text lines scan left-to-right */
+/* Incident Reports icon */
 .navlink[data-nav-item="/incident-reports"] svg path {
   transform-box: fill-box;
   transform-origin: left center;
@@ -765,7 +747,7 @@ button:not(:disabled),
   animation: navDocLineScan 0.42s cubic-bezier(0.23, 1, 0.32, 1) 130ms forwards;
 }
 
-/* 3. Messenger Logs (MessageSquare) — Elastic speech-bubble pop from bottom-left tail */
+/* Messenger Logs icon */
 .navlink[data-nav-item="/messenger-bot-logs"] svg {
   transform-origin: 18% 88%;
 }
@@ -773,7 +755,7 @@ button:not(:disabled),
   animation: navChatPop 0.48s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
-/* 4. Scraper Feed (Globe) — Inner meridian ellipse spins in 3D while equator pulses */
+/* Scraper Feed icon */
 .navlink[data-nav-item="/scraper-feed"] svg path {
   transform-origin: center center;
   transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
@@ -782,7 +764,7 @@ button:not(:disabled),
   animation: navGlobeSpin3D 0.65s cubic-bezier(0.45, 0, 0.55, 1) 1;
 }
 
-/* 5. Geospatial Map (Map) — Accordion map unfolds flat as inner fold creases slide apart */
+/* Geospatial Map icon */
 .navlink[data-nav-item="/geospatial-map"] svg path {
   transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
   transform-origin: center center;
@@ -797,7 +779,7 @@ button:not(:disabled),
   transform: translateX(-1.3px) translateY(-0.8px);
 }
 
-/* 6. Analytics (BarChart3) — X/Y axes stay anchored while the 3 vertical bars pump from baseline */
+/* Analytics icon */
 .navlink[data-nav-item="/analytics"] svg path:nth-child(2),
 .navlink[data-nav-item="/analytics"] svg path:nth-child(3),
 .navlink[data-nav-item="/analytics"] svg path:nth-child(4) {
@@ -814,12 +796,12 @@ button:not(:disabled),
   animation: navAnalyticsBar3 0.55s cubic-bezier(0.23, 1, 0.32, 1) 100ms 1;
 }
 
-/* 7. Settings (Settings) — Mechanical gear rotation */
+/* Settings icon */
 .navlink[data-nav-item="/settings"]:hover svg {
   transform: rotate(60deg) scale(1.08);
 }
 
-/* Sign Out Button — Door Frame Anchors Left While Arrow Glides Right Outward */
+/* Sign out icon hover animation */
 .signout-btn {
   transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, color 0.2s ease;
 }
@@ -829,12 +811,12 @@ button:not(:disabled),
   transition: color 0.2s ease, filter 0.24s ease, transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Path 3 is the Doorway Frame (M9 21H5...) */
+/* Doorway frame path */
 .signout-btn svg path:nth-child(3) {
   transition: transform 0.32s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.24s ease;
 }
 
-/* Path 1 (Arrowhead m16 17 5-5-5-5) & Path 2 (Shaft M21 12H9) */
+/* Arrow paths */
 .signout-btn svg path:nth-child(1),
 .signout-btn svg path:nth-child(2) {
   transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -857,7 +839,7 @@ button:not(:disabled),
   transform: translateX(6.5px);
 }
 
-/* Top Header Profile Avatar Hover — Smooth Lift, Halo Ring & Portrait Zoom */
+/* Header profile avatar hover */
 .profile-avatar-btn {
   transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.24s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease;
 }
@@ -879,9 +861,7 @@ button:not(:disabled),
   transform: scale(1.1);
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   NOTIFICATION BELL HOVER & NEW ALERT ANIMATIONS
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Notification bell animations */
 
 @keyframes bellHoverRing {
   0%, 100% { transform: rotate(0deg) scale(1); }
@@ -977,9 +957,7 @@ button:not(:disabled),
   animation: badgePopPulse 1.8s ease-in-out infinite;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   REPORTS BY TYPE: MINIMALIST 2D BARS WITH SMOOTH TOP WATER WAVE & HOVER
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Reports-by-type bar chart wave animation */
 
 @keyframes waterWaveDriftFront {
   0% {
@@ -1034,7 +1012,7 @@ button:not(:disabled),
   animation: waterWaveDriftBack 5.6s linear infinite;
 }
 
-/* Blue focus outline on Recharts chart container instead of default browser black */
+/* Use brand blue focus outline on Recharts containers */
 .recharts-wrapper:focus,
 .recharts-wrapper:focus-visible,
 .recharts-surface:focus,
@@ -1052,9 +1030,7 @@ button:not(:disabled),
 
 
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   APPLE-GRADE SKELETON SHIMMER SYSTEM
-   ───────────────────────────────────────────────────────────────────────────── */
+/* Skeleton shimmer animation */
 
 @keyframes skeleton-shimmer {
   0% {
@@ -1102,8 +1078,7 @@ button:not(:disabled),
   );
 }
 
-/* -- Geospatial map: keep zoom controls clear of the mobile bottom sheet --
-   (locate button occupies top-left; legend occupies top-right) */
+/* Keep map zoom controls clear of the mobile bottom sheet */
 .geospatial-soft .maplibregl-ctrl-group button {
   position: relative;
   width: 32px;

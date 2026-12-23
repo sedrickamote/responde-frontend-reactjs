@@ -17,16 +17,7 @@ import { authService, AuthError } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 
 /**
- * Google OAuth Callback & Account Setup Handler
- *
- * Flow:
- * 1. Checks Supabase OAuth session from URL hash / storage.
- * 2. Sends access_token to POST /api/auth/google.
- * 3. Case A: Existing user (active) -> creates session cookie, updates AuthContext, redirects to /dashboard.
- * 4. Case B: New user (requires_setup) -> displays setup form to set password (and optional username).
- *    Once submitted:
- *      - If pending approval: displays confirmation message.
- *      - If active: enters /dashboard immediately.
+ * Handles Google OAuth callback and initial account setup.
  */
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -84,7 +75,7 @@ export default function AuthCallback() {
           setAvatarUrl(result.avatar_url || session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || null);
           setNeedsSetup(true);
         } else if (result.user) {
-          // Existing active user: logged in seamlessly without password!
+          // Existing active user: signed in directly without a password prompt
           const avatar =
             result.user.avatar_url ||
             result.avatar_url ||

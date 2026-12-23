@@ -1,7 +1,6 @@
-// src/lib/dispatch-arcs.ts
-// Precision coordinates, true 3D upward parabolic arcs, and light pulse generators
-// connecting MDRRMO Talisay Command Center to barangays with active incidents
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * 3D arc and coordinate calculations connecting MDRRMO Talisay to active incident locations.
+ */
 
 import * as maplibregl from 'maplibre-gl';
 import type { FeatureCollection, LineString, Point } from 'geojson';
@@ -89,15 +88,7 @@ export function getActiveBarangaysFromReports(
     // Must be within Talisay mainland bounds
     if (feat.properties.centroid[1] < 14.075) continue;
 
-    // Urgency Color Palette
-    // High Urgency = Rose Red (#f43f5e)
-    // Moderate Urgency = Amber (#f59e0b)
-    // Low Urgency = Cyan (#06b6d4)
-    // Urgency Color Palette:
-    // Critical = Purple (#9333ea)
-    // High = Rose Red (#f43f5e)
-    // Moderate = Amber (#f59e0b)
-    // Low = Green (#22c55e)
+    // Urgency color mapping
     const color =
       data.highestUrgency === 'Critical'
         ? '#9333ea'
@@ -217,12 +208,7 @@ export function createCurvedArcCoordinates(
 }
 
 /**
- * Renders the true 3D upward parabolic arcs and flowing white-centered light pulses
- * on a high-DPI 2D canvas overlay synchronized with MapLibre's camera.
- * - In 2D mode (pitch = 0): renders the smooth lateral curved glowing line + circle pulses.
- * - In 3D mode (pitch > 0): projects each arc point with true 3D elevation (meters above ground)
- *   so the exact same smooth line & pulses rise vertically out of the map in a 3D parabolic arch,
- *   maintaining crisp constant screen-pixel thickness at every zoom level with zero lag.
+ * Renders 3D arcs and animated light pulses on an overlay canvas over the map.
  */
 export function renderDispatchArcsOverlay(
   map: maplibregl.Map,
@@ -262,10 +248,10 @@ export function renderDispatchArcsOverlay(
   const pitchRad = (pitch * Math.PI) / 180;
   const pitchFactor = Math.sin(pitchRad); // 0 in 2D, ~0.91 at 65° 3D tilt
 
-  // Adapt 3D peak height when zooming in closely (> 13.3) so the arch stays gracefully framed
+  // Scale 3D peak height down when zoomed in closely so arcs stay inside the viewport
   const zoomAdapt = Math.pow(2, Math.min(0, 13.3 - zoom));
 
-  // Throbbing glow cycle (matches 2D glow breathing between 0.45 and 0.80)
+  // Pulsing glow opacity between 0.45 and 0.80
   const pulsePhase = Math.sin(now / 380);
   const glowOpacity = 0.45 + 0.35 * pulsePhase;
   const globalProgress = (now % 2800) / 2800;
@@ -296,7 +282,7 @@ export function renderDispatchArcsOverlay(
     const cx = mx + nx * perpDist;
     const cy = my + ny * perpDist;
 
-    // True 3D vertical arch peak altitude in meters (matches Image 1 parabolic 3D arch)
+    // 3D vertical arch peak altitude in meters
     const basePeakMeters = 820 + Math.min(dist * 2200000, 780);
     const peakAltitudeMeters = basePeakMeters * pitchFactor * zoomAdapt;
 
@@ -312,7 +298,7 @@ export function renderDispatchArcsOverlay(
 
     projectedArcs.push({ target, points: screenPts });
 
-    // 1. Outer Throbbing Ambient Glow Line (matches DISPATCH_ARCS_GLOW_LAYER_ID)
+    // Outer ambient glow
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(screenPts[0].x, screenPts[0].y);
@@ -329,7 +315,7 @@ export function renderDispatchArcsOverlay(
     ctx.stroke();
     ctx.restore();
 
-    // 2. Inner Crisp Laser Core Line (matches DISPATCH_ARCS_CORE_LAYER_ID)
+    // Inner core line
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(screenPts[0].x, screenPts[0].y);
@@ -344,7 +330,7 @@ export function renderDispatchArcsOverlay(
     ctx.stroke();
     ctx.restore();
 
-    // 3. Flowing Light Photon Pulses along the 3D arc (matches DISPATCH_PULSES_GLOW & CORE)
+    // Flowing light pulses along the arc
     const speedMult = 1 + (idx % 2) * 0.15;
     const offsets = [0, 0.5];
 
@@ -360,7 +346,7 @@ export function renderDispatchArcsOverlay(
       const px = p1.x + (p2.x - p1.x) * frac;
       const py = p1.y + (p2.y - p1.y) * frac;
 
-      // Outer glowing circle halo (radius 11px)
+      // Outer pulse halo (radius 11px)
       const grad = ctx.createRadialGradient(px, py, 1, px, py, 11);
       grad.addColorStop(0, target.color);
       grad.addColorStop(0.45, target.glowColor);
@@ -374,7 +360,7 @@ export function renderDispatchArcsOverlay(
       ctx.fill();
       ctx.restore();
 
-      // Inner crisp white core circle with urgency-colored border (radius 3.6px, stroke 2px)
+      // Inner white dot with urgency-colored border
       ctx.save();
       ctx.beginPath();
       ctx.arc(px, py, 3.6, 0, Math.PI * 2);

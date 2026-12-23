@@ -56,7 +56,7 @@ export class AuthError extends Error {
   }
 }
 
-// -- Local Token & User Storage Helpers --
+// Local storage keys and session helpers
 const SESSION_TOKEN_KEY = 'responde_session_token';
 const USER_KEY = 'responde_user';
 
@@ -97,8 +97,7 @@ export function setStoredUser(user: AuthUser | null): void {
   } catch { }
 }
 
-// Internal fetch wrapper - sends cookies AND Authorization Bearer header if token exists,
-// with transparent retry and exponential backoff on HTTP 429 rate limit errors.
+// Base fetch helper with auth headers and rate-limit retry handling
 export async function apiFetch(path: string, options?: RequestInit): Promise<Response> {
   const token = getStoredSessionToken();
   const headers: Record<string, string> = {
@@ -143,7 +142,6 @@ export async function apiFetch(path: string, options?: RequestInit): Promise<Res
   return fetch(url, { ...options, credentials: 'include', headers });
 }
 
-// -- Auth API --
 export const authService = {
 
   /**

@@ -1,5 +1,4 @@
-// src/types/geospatial.ts
-// ─────────────────────────────────────────────────────────────────────────────
+// Geospatial map types
 
 export interface BarangayFeature {
     type: 'Feature';

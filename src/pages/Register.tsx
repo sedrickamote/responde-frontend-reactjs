@@ -163,7 +163,7 @@ export default function Register() {
 
   return (
     <main className="relative min-h-screen w-full flex items-center justify-center p-4 py-8 overflow-y-auto select-none">
-      {/* Background Image with Soft Blur & Bright Overlay */}
+      {/* Background image and overlay */}
       <div className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden">
         <img
           src="/SignupBG.jpg"

@@ -22,7 +22,7 @@ import { TALISAY_BARANGAYS } from '../data/talisay-barangays';
 import { formatReportCode } from '../services/incidentService';
 import { useAuth } from '../context/AuthContext';
 
-// Ambatubazz smooth Apple quadratic deceleration curve
+// Modal animation ease curve
 const APPLE_DECEL_EASE = [0.25, 0.46, 0.45, 0.94] as const;
 
 interface SearchItem {
@@ -145,14 +145,14 @@ export default function GlobalSearch() {
     setQuery('');
   }, []);
 
-  // Compute search results across 4 structured categories in memory
+  // Search across barangays, incidents, pages, and messages
   const results = useMemo<SearchItem[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
     const items: SearchItem[] = [];
 
-    // 1. BARANGAYS (Max 3)
+    // Barangays
     const matchingBarangays = TALISAY_BARANGAYS.filter((b) =>
       b.toLowerCase().includes(q)
     ).slice(0, 3);
@@ -168,7 +168,7 @@ export default function GlobalSearch() {
       });
     });
 
-    // 2. INCIDENT REPORTS (Max 3)
+    // Incident reports
     const matchingReports = (reports || [])
       .filter((r) => {
         const code = formatReportCode(r.id).toLowerCase();
@@ -209,7 +209,7 @@ export default function GlobalSearch() {
       });
     });
 
-    // 3. PAGES (Max 3)
+    // Pages
     const matchingPages = appPages
       .filter(
         (p) =>
@@ -229,7 +229,7 @@ export default function GlobalSearch() {
       });
     });
 
-    // 4. MESSENGER LOGS (Max 2 — searches caller, barangay & latest message snippet only)
+    // Messenger logs (matches caller, barangay, or latest message snippet)
     const matchingConvs = (conversations || [])
       .filter((c) => {
         const name = (c.name || '').toLowerCase();
@@ -262,7 +262,7 @@ export default function GlobalSearch() {
     setSelectedIndex(0);
   }, [results.length]);
 
-  // Global Ctrl+K / Cmd+K listener & open-global-search custom event
+  // Global shortcut (Ctrl+K / Cmd+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -365,7 +365,7 @@ export default function GlobalSearch() {
 
   return (
     <>
-      {/* ── DESKTOP SEARCH BAR (sm and up) ── */}
+      {/* Desktop search bar */}
       <div ref={containerRef} className="hidden sm:flex items-center relative flex-1 max-w-sm">
         <div
           className={`
@@ -423,7 +423,7 @@ export default function GlobalSearch() {
           )}
         </div>
 
-        {/* ── DESKTOP DROPDOWN FLYOUT ── */}
+        {/* Desktop results dropdown */}
         <AnimatePresence>
           {isOpen && query.trim().length > 0 && (
             <motion.div
@@ -512,7 +512,7 @@ export default function GlobalSearch() {
         </AnimatePresence>
       </div>
 
-      {/* ── MOBILE FULL-SCREEN / SHEET SEARCH MODAL ── */}
+      {/* Mobile search modal */}
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div

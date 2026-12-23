@@ -1,7 +1,7 @@
-// src/context/NotificationContext.tsx
-// Global real-time notification & priority alert system using Supabase Realtime + Live Polling Fallback
-// Listens for INSERT events on: incident_reports, fb_comments, conversations
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Global notification and priority alert system.
+ * Syncs real-time events and provides fallback polling.
+ */
 
 import {
   createContext,
@@ -14,8 +14,6 @@ import {
 } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { apiRequest } from '../services/apiClient';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
 
 export type NotificationType = 'scraper' | 'messenger' | 'priority';
 
@@ -33,7 +31,7 @@ export interface AppNotification {
   targetPath: string;
   timestamp: Date;
   read: boolean;
-  /** Priority Alert indicators for FR-007 */
+  /** High-priority alert indicators */
   isPriority?: boolean;
   urgency?: string;
   incidentType?: string;
@@ -78,8 +76,7 @@ interface NotificationContextValue {
   }) => void;
 }
 
-// ── Web Audio API Emergency Alert Chime ───────────────────────────────────────
-
+// Emergency alert audio tone
 export function playPriorityChime() {
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -114,8 +111,7 @@ export function playPriorityChime() {
   }
 }
 
-// ── Priority / High-Urgency Detection Helper ──────────────────────────────────
-
+// Check if incident details qualify as high-urgency or priority
 function evaluatePriorityIncident(rawUrgency?: string, rawType?: string, rawText?: string) {
   const urgency = String(rawUrgency || '').toLowerCase().trim();
   const type = String(rawType || '').toLowerCase().trim();
@@ -158,7 +154,6 @@ function evaluatePriorityIncident(rawUrgency?: string, rawType?: string, rawText
   };
 }
 
-// ── Storage Keys ──────────────────────────────────────────────────────────────
 const NOTIFS_STORAGE_KEY = 'responde_notifications_v3';
 const READ_IDS_STORAGE_KEY = 'responde_read_notif_ids_v2';
 const DELETED_IDS_STORAGE_KEY = 'responde_deleted_notif_ids_v2';
@@ -181,11 +176,7 @@ function saveStringSet(key: string, set: Set<string>) {
   } catch {}
 }
 
-// ── Context ───────────────────────────────────────────────────────────────────
-
 const NotificationContext = createContext<NotificationContextValue | null>(null);
-
-// ── Provider ──────────────────────────────────────────────────────────────────
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const readIdsRef = useRef<Set<string>>(loadStringSet(READ_IDS_STORAGE_KEY));
@@ -194,7 +185,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [realtimeStatus, setRealtimeStatus] = useState<'connecting' | 'live' | 'degraded'>('connecting');
   const realtimeErrorsRef = useRef(0);
 
-  // 1. Initialize from localStorage so notifications persist across refresh/logout/login
+  // Load cached notifications from local storage
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
     try {
       const raw = localStorage.getItem(NOTIFS_STORAGE_KEY);
@@ -219,7 +210,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
   const toastIdRef = useRef(0);
 
-  // 2. Persist to localStorage whenever notifications change
+  // Persist notifications on change
   useEffect(() => {
     try {
       localStorage.setItem(NOTIFS_STORAGE_KEY, JSON.stringify(notifications));
@@ -426,10 +417,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // ── Fetch Recent Records on Mount & Poll Every 30s for Guaranteed Sync ───────
+  // Fetch recent notifications on mount and poll periodically
   useEffect(() => {
     let cancelled = false;
-    const RECENT_UNREAD_WINDOW_MS = 45 * 60 * 1000; // Items within last 45m stay unread until explicitly read
+    const RECENT_UNREAD_WINDOW_MS = 45 * 60 * 1000;
 
     async function loadRecentHistory(isInitial = false) {
       try {
@@ -488,7 +479,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               });
             }
 
-            // If this scraped comment is a Priority / High-Urgency report, ALSO add the Priority Alert notification!
+            // Also add a priority alert if this comment is high-urgency
             const evalRes = evaluatePriorityIncident(
               row.urgency,
               row.incident_type || row.type,
@@ -648,10 +639,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     };
   }, [enqueueToast]);
 
-  // ── Supabase Realtime Subscriptions ──────────────────────────────────────────
-
+  // Real-time subscriptions
   useEffect(() => {
-    // 1. incident_reports — Emergency Incident Reports table
     const handleChannelStatus = (channel: string, status: string) => {
       if (status === 'SUBSCRIBED') {
         realtimeErrorsRef.current = 0;
@@ -700,7 +689,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         handleChannelStatus('rt:incident_reports', status);
       });
 
-    // 2. fb_comments — scraped Facebook comments
+    // Scraped Facebook comments
     const scraperChannel = supabase
       .channel('rt:fb_comments')
       .on(
@@ -717,7 +706,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
           const nowDate = new Date();
 
-          // 1. Always add the Scraper notification (unread & bold)
+          // Add standard scraper notification
           addNotification('scraper', 'New Scraped Comment', preview, '/scraper-feed', {
             barangay,
             id: `scraper-${rawId}`,
@@ -727,7 +716,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             incidentType: row.incident_type || row.type,
           });
 
-          // 2. If it is ALSO a Priority / High-Urgency incident, pop the Priority Alert too!
+          // Also trigger a priority alert for high-urgency items
           const evalRes = evaluatePriorityIncident(
             row.urgency,
             row.incident_type || row.type,
@@ -752,7 +741,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         handleChannelStatus('rt:fb_comments', status);
       });
 
-    // 3. conversations — Messenger Bot messages
+    // Messenger bot conversations
     const messengerChannel = supabase
       .channel('rt:conversations')
       .on(
@@ -774,7 +763,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
           const nowDate = new Date();
 
-          // 1. Always add the Messenger notification (unread & bold)
+          // Add standard messenger notification
           addNotification(
             'messenger',
             'New Messenger Message',
@@ -788,7 +777,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             }
           );
 
-          // 2. If it is ALSO a Priority / High-Urgency incident, pop the Priority Alert too!
+          // Also trigger a priority alert for high-urgency items
           const evalRes = evaluatePriorityIncident(row.urgency, row.type, text);
           if (evalRes.isPriority) {
             triggerPriorityAlert({
@@ -844,7 +833,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// ── Hook ──────────────────────────────────────────────────────────────────────
+// Hook
 
 export function useNotifications() {
   const ctx = useContext(NotificationContext);

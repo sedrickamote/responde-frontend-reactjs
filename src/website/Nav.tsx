@@ -40,7 +40,7 @@ export default function Nav() {
         delay: 0.3,
       });
 
-      // 1. Base navbar container slides down into natural position
+      // Slide navbar container in
       tl.fromTo(
         navRef.current,
         { opacity: 0, y: -20 },
@@ -56,7 +56,7 @@ export default function Nav() {
       // Label marking the moment immediately after the navbar container settles
       tl.addLabel('elements');
 
-      // 2. Logo/brand appears first
+      // Reveal brand logo
       if (logoRef.current) {
         tl.fromTo(
           logoRef.current,
@@ -72,7 +72,7 @@ export default function Nav() {
         );
       }
 
-      // 3. Nav links (Home, About, Features) appear one after another with 0.1s stagger
+      // Stagger nav links
       const links = navLinksRef.current.filter(Boolean);
       links.forEach((link, idx) => {
         tl.fromTo(
@@ -89,7 +89,7 @@ export default function Nav() {
         );
       });
 
-      // 4. Sign In button appears last with scale 0.8 to 1 combined with fade
+      // Reveal sign-in button
       if (signInRef.current) {
         const signInDelay = 0.1 * (links.length + 1);
         tl.fromTo(
@@ -271,7 +271,7 @@ export default function Nav() {
                   }
                 : {
                     duration: 0.3,
-                    ease: [0.32, 0.72, 0, 1], // Apple iOS drawer/retract curve
+                    ease: [0.32, 0.72, 0, 1], // drawer retract easing
                   },
               scale: isVisible
                 ? {
@@ -287,11 +287,11 @@ export default function Nav() {
               opacity: isVisible
                 ? {
                     duration: 0.32,
-                    ease: [0.16, 1, 0.3, 1], // Natural quick ramp up, smooth settle
+                    ease: [0.16, 1, 0.3, 1], // quick ramp up and settle
                   }
                 : {
                     duration: 0.28,
-                    ease: [0.32, 0.72, 0, 1], // Coordinated smooth fade out along with the slide
+                    ease: [0.32, 0.72, 0, 1], // fade out alongside slide
                   },
             }
       }
@@ -319,7 +319,7 @@ export default function Nav() {
           }
         `}
       >
-        {/* ── Left Group: Brand Logo + Navigation Links ── */}
+        {/* Brand logo and navigation links */}
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Logo & Brand Name */}
           <Link
@@ -344,10 +344,10 @@ export default function Nav() {
             </span>
           </Link>
 
-          {/* Apple Hairline Divider */}
+          {/* Divider */}
           <div className="hidden md:block w-px h-4 bg-white/15 mx-1" aria-hidden="true" />
 
-          {/* Left-Aligned Links: Home, About, Features with Apple Icons */}
+          {/* Navigation links */}
           <ul className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item, index) => {
               const isActive = activeSection === item.id;
@@ -376,7 +376,7 @@ export default function Nav() {
                       ${isActive || isHovered ? 'text-white' : 'text-white/70 hover:text-white'}
                     `}
                   >
-                    {/* Apple Fluid Spring Pill Indicator */}
+                    {/* Active link indicator */}
                     {showPill && (
                       <motion.div
                         layoutId="appleNavPill"
@@ -398,9 +398,9 @@ export default function Nav() {
           </ul>
         </div>
 
-        {/* ── Right Group: Sign In Button + Mobile Menu ── */}
+        {/* Sign-in button and mobile menu trigger */}
         <div className="flex items-center gap-2">
-          {/* Apple-style Action Button */}
+          {/* Sign-in button */}
           <Link
             ref={signInRef}
             to="/login"
@@ -445,7 +445,7 @@ export default function Nav() {
         </div>
       </nav>
 
-      {/* ── Apple-style Mobile Dropdown Sheet ── */}
+      {/* Mobile dropdown menu */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div

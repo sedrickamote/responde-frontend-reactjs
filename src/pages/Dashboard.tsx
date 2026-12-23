@@ -67,14 +67,14 @@ function MinimalWaveBar(props: any) {
   const r = Math.min(5, w / 2, h / 2);
   const bottomY = y + h;
 
-  // Fluid water wave amplitude (clearly visible liquid motion, gracefully restrained)
+  // Wave amplitude for bar animation
   const amp = Math.min(3.8, Math.max(1.8, Math.min(h * 0.1, w * 0.11)));
   const waveY = y + amp + 1;
 
   const clipId = `minimal-bar-clip-${entryName.replace(/[^a-zA-Z0-9]/g, '')}`;
   const shouldRise = !risenChartKeys.has(routeKey);
 
-  // Rounded-top rectangle path matching the original minimalist 2D bar
+  // Rounded-top bar path
   const clipRectPath = `
     M ${x},${bottomY}
     L ${x},${y + r}
@@ -85,7 +85,7 @@ function MinimalWaveBar(props: any) {
     Z
   `;
 
-  // Two-cycle seamless sine wave along the top edge (width = 2 * w so translating by -w loops with 0 jump)
+  // Sine wave path along the bar top edge
   const buildWavePath = (yLine: number, waveAmp: number) => `
     M ${x},${yLine}
     Q ${x + w * 0.25},${yLine - waveAmp} ${x + w * 0.5},${yLine}
@@ -121,7 +121,7 @@ function MinimalWaveBar(props: any) {
           e.currentTarget.classList.remove('minimal-2d-bar-riser');
         }}
       >
-        {/* Secondary counter-flowing water wave (creates clear visual depth and fluid undulation) */}
+        {/* Secondary wave layer for depth */}
         <path d={buildWavePath(waveY - amp * 0.4, amp * 0.85)} fill={color} fillOpacity={0.42}>
           <animateTransform
             attributeName="transform"
@@ -133,7 +133,7 @@ function MinimalWaveBar(props: any) {
           />
         </path>
 
-        {/* Primary flowing wave surface */}
+        {/* Primary wave surface */}
         <path d={buildWavePath(waveY, amp)} fill={color} fillOpacity={1}>
           <animateTransform
             attributeName="transform"
@@ -202,7 +202,7 @@ export default function Dashboard() {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [reviewingReport, setReviewingReport] = useState<Report | null>(null);
 
-  // Opens the shared review modal and stays on the dashboard tab (no navigation).
+  // Open review modal for selected report
   const openDashboardReview = (target: Report) => {
     if (target.status === 'pending') {
       contextUpdateReport(target.id, { status: 'under_review' });
@@ -233,7 +233,6 @@ export default function Dashboard() {
     }
   }, [reports.length, location.key]);
 
-  // ── Stat metrics derived directly from reports (0 extra network calls) ──
   const totalIncidents = reports.length;
 
   const underReviewCount = useMemo(() => {
@@ -254,7 +253,7 @@ export default function Dashboard() {
     }).length;
   }, [reports]);
 
-  // Reports by Type Breakdown with Detailed Metrics
+  // Reports by type summary
   const typeSummary = useMemo(() => {
     if (reports.length === 0) return [];
     const counts: Record<string, { count: number; critical: number; high: number; mod: number; low: number; brgys: Record<string, number> }> = {};
@@ -301,7 +300,7 @@ export default function Dashboard() {
   }, [reports]);
 
 
-  // Selected Incident Type Details for Interactive Inspection
+  // Details for the currently selected incident type
   const selectedTypeDetails = useMemo(() => {
     if (!selectedType) return null;
     const matching = reports.filter((r) => {
@@ -349,7 +348,7 @@ export default function Dashboard() {
     };
   }, [reports, selectedType]);
 
-  // Filtered Latest Reports for Table
+  // Filtered latest reports for the triage queue
   const displayReports = useMemo(() => {
     let list = [...reports];
     list.sort((a, b) => {
@@ -358,8 +357,7 @@ export default function Dashboard() {
       return tB - tA;
     });
 
-    // Triage queue: only reports awaiting officer review belong here.
-    // Verified / resolved / rejected reports live on their own pages and tabs.
+    // Triage queue shows reports awaiting review
     list = list.filter((r) => r.status === 'under_review' || r.status === 'pending');
 
     if (filterUrgency === 'Critical') {
@@ -485,7 +483,7 @@ export default function Dashboard() {
   return (
     <div className="dashboard-soft flex flex-col flex-1 w-full lg:h-full lg:min-h-0 relative">
       <StaggerContainer className="flex flex-col flex-1 space-y-4 sm:space-y-5 w-full lg:h-full lg:min-h-0">
-        {/* ── Top Header Bar (Matching IncidentReports, Analytics, Settings) ── */}
+        {/* Page header */}
         <StaggerItem>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3">
@@ -504,7 +502,7 @@ export default function Dashboard() {
           </div>
         </StaggerItem>
 
-        {/* ── 1. Row 1: 4 Raised Stat Cards (Derived directly from reports) ── */}
+        {/* Summary stat cards */}
         <StaggerItem>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4 shrink-0">
         {/* Total Incidents */}
@@ -606,7 +604,7 @@ export default function Dashboard() {
           </div>
         </StaggerItem>
 
-        {/* ── 2. Main 2-Column Section: Latest Reports Table (Left) & Reports by Type with Interactive Bar Chart (Right) ── */}
+        {/* Main two-column section: latest reports and reports by type */}
         <StaggerItem className="w-full flex flex-col flex-1 lg:min-h-0">
           <div className="grid grid-cols-12 gap-4 sm:gap-5 lg:gap-6 flex-1 lg:min-h-0 w-full items-stretch">
         {/* Left Column: Latest Reports Table (Col 8) */}
@@ -868,7 +866,6 @@ export default function Dashboard() {
               No incident types reported yet.
             </p>
           ) : viewMode === 'chart' ? (
-            /* ── Recharts Bar Chart (Same functionality as Analytics page) ── */
             <div className="w-full flex flex-col pt-2">
               <p className="text-[11px] text-slate-400 dark:text-slate-500">
                 Click any bar to highlight incident and inspect details
@@ -927,7 +924,6 @@ export default function Dashboard() {
               </div>
             </div>
           ) : (
-            /* ── Progress Bars List View (Minimalist 2D) ── */
             <div className="mt-4 space-y-3">
               {typeSummary.map((item, index) => {
                 const isSelected = selectedType && selectedType.toLowerCase() === item.type.toLowerCase();
@@ -956,7 +952,7 @@ export default function Dashboard() {
                       </span>
                     </div>
 
-                    {/* Clean Minimalist 2D Horizontal Bar */}
+                    {/* Horizontal progress bar */}
                     <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-1.5">
                       <motion.div
                         initial={{ width: 0 }}
@@ -976,7 +972,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* ── Highlighted Incident Information Panel ── */}
+          {/* Selected incident type details */}
           <AnimatePresence mode="wait">
             {selectedTypeDetails ? (
               <motion.div

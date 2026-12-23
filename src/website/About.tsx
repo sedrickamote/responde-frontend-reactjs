@@ -167,7 +167,7 @@ export default function About() {
       id="about"
       className="relative pt-10 sm:pt-14 lg:pt-16 pb-16 sm:pb-24 px-6 bg-white border-b border-[#E5E5EA] text-[#1D1D1F] overflow-hidden"
     >
-      {/* ── Apple-style Ambient Background Accents ── */}
+      {/* Background accents */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[350px] bg-gradient-to-b from-[#F5F5F7] via-slate-50/40 to-transparent blur-3xl" />
         <div className="absolute top-1/3 -right-48 w-96 h-96 bg-blue-50/40 rounded-full blur-3xl" />
@@ -175,7 +175,7 @@ export default function About() {
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
-        {/* ── Top Section Header ── */}
+        {/* Section header */}
         <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#6E6E73] bg-[#F5F5F7] border border-[#E5E5EA] shadow-[0_1px_2px_rgba(0,0,0,0.02)] backdrop-blur-sm">
             <Compass className="w-3.5 h-3.5 text-[#6E6E73]" />
@@ -200,13 +200,13 @@ export default function About() {
           </p>
         </div>
 
-        {/* ── Row 1: Image Left, Text Right ── */}
+        {/* Row 1: image left, text right */}
         <div ref={row1Ref} className="flex flex-col md:flex-row items-center gap-8 sm:gap-10 lg:gap-14">
           {/* Card Mockup */}
           <div ref={row1ImageRef} className="w-full md:w-1/2">
             <div className="group relative rounded-[28px] p-2.5 sm:p-3 bg-gradient-to-b from-[#F5F5F7] via-[#FAFAFC] to-[#F5F5F7] border border-[#E5E5EA] shadow-[0_20px_45px_-12px_rgba(0,0,0,0.08),0_4px_16px_rgba(0,0,0,0.02)] hover:shadow-[0_28px_56px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out">
               <div className="relative rounded-[20px] overflow-hidden bg-[#0c121e] border border-slate-800/80 text-slate-100 aspect-[16/11] sm:aspect-[4/3] flex flex-col">
-                {/* macOS Style Window Header */}
+                {/* Window header */}
                 <div className="flex items-center justify-between px-4 py-3 bg-[#0f172a]/90 border-b border-slate-800/80 backdrop-blur-md">
                   <div className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/90 inline-block shadow-sm" />
@@ -320,7 +320,7 @@ export default function About() {
               className="block w-full text-center md:text-left text-[15px] sm:text-[16px] text-[#515154] leading-[1.65] font-normal tracking-[-0.008em]"
             />
 
-            {/* Apple-style Micro Highlights */}
+            {/* Feature highlights */}
             <div className="pt-2 space-y-2.5 max-w-lg mx-auto md:mx-0 text-left">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 w-4 h-4 rounded-full bg-blue-50 flex items-center justify-center text-[#0071E3] shrink-0">
@@ -342,13 +342,13 @@ export default function About() {
           </div>
         </div>
 
-        {/* ── Row 2: Text Left, Image Right (flex-row-reverse) ── */}
+        {/* Row 2: text left, image right */}
         <div ref={row2Ref} className="flex flex-col md:flex-row-reverse items-center gap-8 sm:gap-10 lg:gap-14">
           {/* Card Mockup */}
           <div ref={row2ImageRef} className="w-full md:w-1/2">
             <div className="group relative rounded-[28px] p-2.5 sm:p-3 bg-gradient-to-b from-[#F5F5F7] via-[#FAFAFC] to-[#F5F5F7] border border-[#E5E5EA] shadow-[0_20px_45px_-12px_rgba(0,0,0,0.08),0_4px_16px_rgba(0,0,0,0.02)] hover:shadow-[0_28px_56px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out">
               <div className="relative rounded-[20px] overflow-hidden bg-[#0c121e] border border-slate-800/80 text-slate-100 aspect-[16/11] sm:aspect-[4/3] flex flex-col">
-                {/* macOS Style Window Header */}
+                {/* Window header */}
                 <div className="flex items-center justify-between px-4 py-3 bg-[#0f172a]/90 border-b border-slate-800/80 backdrop-blur-md">
                   <div className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/90 inline-block shadow-sm" />
@@ -462,7 +462,7 @@ export default function About() {
               className="block w-full text-center md:text-left text-[15px] sm:text-[16px] text-[#515154] leading-[1.65] font-normal tracking-[-0.008em]"
             />
 
-            {/* Apple-style Micro Highlights */}
+            {/* Feature highlights */}
             <div className="pt-2 space-y-2.5 max-w-lg mx-auto md:mx-0 text-left">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 w-4 h-4 rounded-full bg-sky-50 flex items-center justify-center text-[#0071E3] shrink-0">
@@ -484,13 +484,13 @@ export default function About() {
           </div>
         </div>
 
-        {/* ── Row 3: Image Left, Text Right ── */}
+        {/* Row 3: image left, text right */}
         <div ref={row3Ref} className="flex flex-col md:flex-row items-center gap-8 sm:gap-10 lg:gap-14">
           {/* Card Mockup */}
           <div ref={row3ImageRef} className="w-full md:w-1/2">
             <div className="group relative rounded-[28px] p-2.5 sm:p-3 bg-gradient-to-b from-[#F5F5F7] via-[#FAFAFC] to-[#F5F5F7] border border-[#E5E5EA] shadow-[0_20px_45px_-12px_rgba(0,0,0,0.08),0_4px_16px_rgba(0,0,0,0.02)] hover:shadow-[0_28px_56px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out">
               <div className="relative rounded-[20px] overflow-hidden bg-[#0c121e] border border-slate-800/80 text-slate-100 aspect-[16/11] sm:aspect-[4/3] flex flex-col">
-                {/* macOS Style Window Header */}
+                {/* Window header */}
                 <div className="flex items-center justify-between px-4 py-3 bg-[#0f172a]/90 border-b border-slate-800/80 backdrop-blur-md">
                   <div className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/90 inline-block shadow-sm" />
@@ -581,7 +581,7 @@ export default function About() {
               className="block w-full text-center md:text-left text-[15px] sm:text-[16px] text-[#515154] leading-[1.65] font-normal tracking-[-0.008em]"
             />
 
-            {/* Apple-style Micro Highlights */}
+            {/* Feature highlights */}
             <div className="pt-2 space-y-2.5 max-w-lg mx-auto md:mx-0 text-left">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 w-4 h-4 rounded-full bg-emerald-50 flex items-center justify-center text-[#10B981] shrink-0">

@@ -1,8 +1,6 @@
 /**
- * Pure report-triage helpers: incomplete detection and human-readable reasons.
- * Dependency-free so the incomplete-queue rule stays unit-testable
- * (see tests/reportTriage.test.ts). Re-exported from incidentService
- * for all existing import sites.
+ * Helpers to check for incomplete incident reports.
+ * A report is incomplete if it is missing a valid barangay or incident type.
  */
 
 export interface IncompleteReportLike {
@@ -11,11 +9,7 @@ export interface IncompleteReportLike {
 }
 
 /**
- * Check if report is incomplete (missing a valid barangay or incident type).
- * Either dimension counts: the review modal's "Mark as Incomplete" flow offers
- * "Missing Barangay", "No Incident Stated", and "Both Missing", and officers
- * cannot verify until both are resolved — so an unknown barangay OR an
- * unknown/unclassified type belongs in the Incomplete queue.
+ * Check if a report is missing a barangay or incident type.
  */
 export function isReportIncomplete(report?: IncompleteReportLike | null): boolean {
   if (!report) return true;

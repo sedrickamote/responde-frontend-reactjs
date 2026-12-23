@@ -1,7 +1,7 @@
-// src/components/MapContainer.tsx
-// MapLibre base map + Choropleth + Incident Pins + Boundaries
-// + MDRRMO Talisay HQ Beacon + True 3D Upward Curved Throbbing Dispatch Arcs
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Interactive map component with choropleth, incident pins,
+ * boundaries, and 3D dispatch arc overlays.
+ */
 
 import { useEffect, useRef, useCallback } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -45,7 +45,7 @@ const HIGHLIGHT_LAYER_ID = 'barangays-highlight';
 const PIN_SOURCE_ID = 'pins';
 const PIN_LAYER_ID = 'incident-pins';
 
-// ── Dispatch Ground Shadow & Destination Target Layer IDs ──
+// Dispatch shadow and target layer IDs
 const DISPATCH_TARGETS_SOURCE_ID = 'dispatch-targets-source';
 const DISPATCH_SHADOWS_SOURCE_ID = 'dispatch-shadows-source';
 const DISPATCH_SHADOWS_LAYER_ID = 'dispatch-shadows-layer';
@@ -130,8 +130,7 @@ function createLabelElement(
 }
 
 /**
- * Creates the high-tech glowing MDRRMO Talisay Command Center HTML beacon
- * Uses the official MDRRMO Talisay logo seal (NO text), anchored on top with pinpoint.
+ * Builds the MDRRMO Talisay headquarters map marker with the official seal.
  */
 function createMdrrmoMarkerElement(onClick: () => void): HTMLDivElement {
     const wrapper = document.createElement('div');
@@ -139,14 +138,14 @@ function createMdrrmoMarkerElement(onClick: () => void): HTMLDivElement {
     wrapper.style.pointerEvents = 'auto';
     wrapper.style.zIndex = '999999';
 
-    // Ambient radar pulse waves
+    // Radar pulse rings
     const ring1 = document.createElement('div');
     ring1.className = 'mdrrmo-radar-ring';
 
     const ring2 = document.createElement('div');
     ring2.className = 'mdrrmo-radar-ring-delayed';
 
-    // Central circular logo seal emblem - Pure logo, NO TEXT
+    // Center logo seal
     const emblem = document.createElement('div');
     emblem.className = 'mdrrmo-logo-emblem';
     emblem.title = 'MDRRMO Talisay HQ • Municipal Command Center (Click to inspect)';
@@ -158,7 +157,7 @@ function createMdrrmoMarkerElement(onClick: () => void): HTMLDivElement {
     img.draggable = false;
     emblem.appendChild(img);
 
-    // Precise pinpoint arrow pointing down to municipal hall coordinates
+    // Bottom pinpoint arrow
     const pinPointer = document.createElement('div');
     pinPointer.className = 'mdrrmo-pin-pointer';
 
@@ -376,7 +375,7 @@ export default function MapContainer({
         });
     }, []);
 
-    // ── Throbbing & Photon Light Pulse Animation Loop ──
+    // Animation loop for dispatch arcs
     const startPulseAnimation = useCallback(() => {
         if (animFrameRef.current !== null) return;
 
@@ -406,7 +405,7 @@ export default function MapContainer({
         }
     }, []);
 
-    // ── 1. Initialize Map Once ──
+    // Initialize map instance
     useEffect(() => {
         if (!mapContainerRef.current || mapRef.current) return;
 
@@ -431,7 +430,7 @@ export default function MapContainer({
                 }
             }
 
-            // Create High-DPI 2D Canvas Overlay for True 3D Curved Arcs & Pulses
+            // Create 2D canvas overlay for 3D dispatch arcs and pulses
             const arcOverlayCanvas = document.createElement('canvas');
             arcOverlayCanvas.className = 'dispatch-arcs-overlay-canvas';
             arcOverlayCanvas.style.position = 'absolute';
@@ -456,7 +455,7 @@ export default function MapContainer({
             map.on('load', () => {
                 isLoadedRef.current = true;
 
-                // ── Barangay GeoJSON Source & Layers ──
+                // Barangay GeoJSON source and layers
                 const enriched = enrichGeoJSONWithCounts(talisayBarangays, barangayCountsRef.current);
                 map.addSource(SOURCE_ID, { type: 'geojson', data: enriched as any });
 
@@ -476,10 +475,10 @@ export default function MapContainer({
                     layout: { visibility: layersRef.current.boundaries ? 'visible' : 'none' },
                 });
 
-                // ── Glowing Blue Barangay Highlight & Hover Layers ──
+                // Barangay highlight and hover layers
                 const blueGlowTone = themeRef.current === 'light' ? '#0071E3' : '#38bdf8';
 
-                // 1. Translucent glowing electric blue fill
+                // Highlight fill
                 map.addLayer({
                     id: HIGHLIGHT_FILL_LAYER_ID,
                     type: 'fill',
@@ -491,7 +490,7 @@ export default function MapContainer({
                     filter: ['==', ['get', 'id'], -1],
                 });
 
-                // 2. Wide blurred neon bloom halo
+                // Outer glow outline
                 map.addLayer({
                     id: HIGHLIGHT_GLOW_LAYER_ID,
                     type: 'line',
@@ -509,7 +508,7 @@ export default function MapContainer({
                     filter: ['==', ['get', 'id'], -1],
                 });
 
-                // 3. Crisp luminous electric blue inner core stroke
+                // Inner border stroke
                 map.addLayer({
                     id: HIGHLIGHT_LAYER_ID,
                     type: 'line',
@@ -526,7 +525,7 @@ export default function MapContainer({
                     filter: ['==', ['get', 'id'], -1],
                 });
 
-                // ── MDRRMO Dispatch Ground Shadows & Target Rings ──
+                // Dispatch ground shadows and target rings
                 const activeTargets = getActiveBarangaysFromReports(
                     pinReportsRef.current,
                     talisayBarangays
@@ -605,7 +604,7 @@ export default function MapContainer({
                     },
                 });
 
-                // ── 3D/2D Arc Hover Tooltip ──
+                // Arc hover tooltip
                 const arcPopup = new maplibregl.Popup({
                     closeButton: false,
                     closeOnClick: false,
@@ -644,7 +643,7 @@ export default function MapContainer({
                     }
                 });
 
-                // ── Pin Source & Layer ──
+                // Incident pin source and layer
                 const pinGeoJSON = buildPinGeoJSON(pinReportsRef.current);
                 map.addSource(PIN_SOURCE_ID, { type: 'geojson', data: pinGeoJSON as any });
 
@@ -670,7 +669,7 @@ export default function MapContainer({
                     layout: { visibility: layersRef.current.pins ? 'visible' : 'none' },
                 });
 
-                // ── Interactions: Pins ──
+                // Pin click and hover handlers
                 map.on('mouseenter', PIN_LAYER_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
                 map.on('mouseleave', PIN_LAYER_ID, () => { map.getCanvas().style.cursor = ''; });
                 map.on('click', PIN_LAYER_ID, (e: any) => {
@@ -683,7 +682,7 @@ export default function MapContainer({
                     }
                 });
 
-                // ── Interactions: Barangay ──
+                // Barangay click and hover handlers
                 map.on('mouseenter', FILL_LAYER_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
                 map.on('mousemove', FILL_LAYER_ID, (e: any) => {
                     if (e.features?.length > 0) {
@@ -703,7 +702,7 @@ export default function MapContainer({
                     }
                 });
 
-                // ── MDRRMO Talisay HQ Beacon Marker (Always on top with anchor: bottom) ──
+                // MDRRMO Talisay HQ marker (anchored at bottom)
                 const mdrrmoEl = createMdrrmoMarkerElement(() => {
                     onSelectFeatureRef.current({ type: 'mdrrmo' });
                 });
@@ -719,7 +718,7 @@ export default function MapContainer({
                     markerDom.style.zIndex = '999999';
                 }
 
-                // ── Barangay Center Name Labels ──
+                // Barangay name labels
                 const { regularBarangays, poblacionBarangays, poblacionCenter } = getBarangayLabels();
 
                 // 1. Regular barangays
@@ -783,7 +782,7 @@ export default function MapContainer({
                 startPulseAnimation();
             });
 
-            map.on('error', (e: any) => console.error('❌ MapLibre error:', e.error));
+            map.on('error', (e: any) => console.error('MapLibre error:', e.error));
 
             // Synchronously redraw 3D arcs whenever MapLibre renders a frame (pan/zoom/tilt/rotate)
             const handleMapRender = () => {
@@ -791,7 +790,7 @@ export default function MapContainer({
             };
             map.on('render', handleMapRender);
 
-            // ── FlyTo Event Listener ──
+            // Handle fly-to map events
             const handleFlyTo = (e: any) => {
                 const { center, zoom = 15 } = e.detail;
                 map.flyTo({ center, zoom, duration: 1500, essential: true });
@@ -870,11 +869,11 @@ export default function MapContainer({
                 mapRef.current = null;
             };
         } catch (err) {
-            console.error('❌ MapLibre init failed:', err);
+            console.error('MapLibre init failed:', err);
         }
     }, [drawArcsCanvas, startPulseAnimation, stopPulseAnimation, updateLabelsVisibility]);
 
-    // ── 2. Update Pins & Dispatch Arcs when pinReports change ──
+    // Update pins and dispatch arcs when reports change
     useEffect(() => {
         const map = mapRef.current;
         if (!map || !isLoadedRef.current) return;
@@ -907,7 +906,7 @@ export default function MapContainer({
         drawArcsCanvas(performance.now());
     }, [pinReports, drawArcsCanvas]);
 
-    // ── 3. Update Choropleth via setData() when barangayCounts change ──
+    // Update choropleth data when barangay counts change
     useEffect(() => {
         const map = mapRef.current;
         if (!map || !isLoadedRef.current) return;
@@ -918,7 +917,7 @@ export default function MapContainer({
         }
     }, [barangayCounts]);
 
-    // ── 4. React to Theme Changes via Canvas Filter & Paint Properties ──
+    // Sync map filter and paint colors with app theme
     useEffect(() => {
         const map = mapRef.current;
         const container = mapContainerRef.current;
@@ -955,7 +954,7 @@ export default function MapContainer({
         }
     }, [theme]);
 
-    // ── 5. React to Layer Toggles ──
+    // Toggle map layer visibility
     useEffect(() => {
         const map = mapRef.current;
         if (!map || !isLoadedRef.current) return;

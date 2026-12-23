@@ -15,10 +15,7 @@ export interface AnimatedNumberProps {
 }
 
 /**
- * AnimatedNumber
- *
- * Smoothly counts from 0 to the target maximum number over a 3-second duration
- * whenever entering or reloading the page.
+ * Animates a number counting up from 0 to target value on load.
  */
 export default function AnimatedNumber({
   value,
@@ -44,7 +41,6 @@ export default function AnimatedNumber({
     const controls = animate(start, end, {
       duration,
       delay,
-      // Smooth continuous roll across the full 3 seconds
       ease: [0.16, 0.84, 0.44, 1],
       onUpdate(latest) {
         if (ref.current) {

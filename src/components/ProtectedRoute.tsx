@@ -25,16 +25,16 @@ export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     );
   }
 
-  // Not logged in → go to login page
+  // Not logged in -> go to login page
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // Logged in but wrong role → bounce to dashboard
+  // Logged in without required role -> redirect to dashboard
   if (allowedRoles && role && !allowedRoles.includes(role)) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // All good — render the nested routes
+  // Authorized -> render nested routes
   return <Outlet />;
 }

@@ -107,7 +107,7 @@ function realBarangayOrNull(v?: string | null): string | null {
   return clean;
 }
 
-/** Incomplete-queue rule lives in ./reportTriage (dependency-free, unit-tested). */
+/** Incomplete report helpers re-exported from reportTriage */
 export { isReportIncomplete, getIncompleteReasons } from './reportTriage';
 
 /**
@@ -138,13 +138,13 @@ export function formatReportCode(id?: string | null, source?: string | null): st
   if (!id) return '#INC-0000';
   const cleanId = String(id).trim();
 
-  // 1. Bot conversation: "conv-377" -> "#BOT-0377"
+  // Format bot conversations: conv-377 -> #BOT-0377
   const convMatch = cleanId.match(/^conv-(\d+)$/i);
   if (convMatch) {
     return `#BOT-${convMatch[1].padStart(4, '0')}`;
   }
 
-  // 2. Facebook scraper: "fb-122115019251367137_3014922105566730" -> "#FB-6730"
+  // Format Facebook scraper comments: fb-xxx -> #FB-xxxx
   if (cleanId.startsWith('fb-') || cleanId.startsWith('fb_') || source === 'Scraper') {
     const rawNum = cleanId.replace(/^fb[-_]/i, '');
     const segments = rawNum.split('_');
@@ -154,12 +154,11 @@ export function formatReportCode(id?: string | null, source?: string | null): st
     return `#FB-${shortDigits.toUpperCase()}`;
   }
 
-  // 3. Pure numeric ID: "42" -> "#INC-0042"
+  // Format numeric IDs: 42 -> #INC-0042
   if (/^\d+$/.test(cleanId)) {
     return `#INC-${cleanId.padStart(4, '0')}`;
   }
 
-  // 4. Other IDs
   if (cleanId.length > 8) {
     return `#INC-${cleanId.slice(-4).toUpperCase()}`;
   }
@@ -173,8 +172,7 @@ export function formatReportCode(id?: string | null, source?: string | null): st
  * Backend aggregates Messenger bot conversations, Facebook comments, and persisted officer triages.
  */
 export async function fetchReports(): Promise<Report[]> {
-  // 1. Concurrently fetch aggregated reports from backend, live triage overrides, and source records
-  // Concurrently queries both direct Supabase and authenticated backend APIs so that data is resilient against RLS restrictions.
+  // Fetch incident reports and source records from both the backend API and database
   const [
     backendResult,
     supabaseIncResult,
@@ -200,7 +198,7 @@ export async function fetchReports(): Promise<Report[]> {
   const rawReports: Report[] = (backendResult.status === 'fulfilled' ? backendResult.value?.data : []) ?? [];
   const triagedRows: any[] = (supabaseIncResult.status === 'fulfilled' ? supabaseIncResult.value?.data : []) ?? [];
 
-  // Use direct Supabase rows if available; otherwise use authenticated backend fallback
+  // Prefer direct database records, falling back to backend API if needed
   const convRows: any[] = (supabaseConvResult.status === 'fulfilled' && Array.isArray(supabaseConvResult.value?.data) && supabaseConvResult.value.data.length > 0)
     ? supabaseConvResult.value.data
     : (apiConvResult.status === 'fulfilled' && Array.isArray(apiConvResult.value?.data))
@@ -213,7 +211,7 @@ export async function fetchReports(): Promise<Report[]> {
     ? apiFbResult.value.data
     : [];
 
-  // 2. Build quick lookup maps for triaged reports, conversations, and fb_comments
+  // Index records by ID for fast lookup
   const triagedMap = new Map<string, any>();
   if (Array.isArray(triagedRows)) {
     for (const row of triagedRows) {
@@ -279,7 +277,7 @@ export async function fetchReports(): Promise<Report[]> {
     }
   }
 
-  // 3. Map reports, overlaying verified Supabase data so officer triages & raw disaster classifications are 1:1 with Supabase
+  // Merge database records with latest officer triage updates
   return rawReports
     .map((r: any) => {
       const report: Report = {
@@ -290,12 +288,11 @@ export async function fetchReports(): Promise<Report[]> {
         resolvedAt: r.resolvedAt ? (formatTimestampPHT(r.resolvedAt) || r.resolvedAt) : null,
       };
 
-      // A. If saved in Supabase incident_reports, officer triage is the authoritative source of truth
+      // Officer triage is the source of truth if a saved record exists
       const triaged = triagedMap.get(report.id);
 
-      // Raw-source barangay lookup, used only when the triaged row carries no
-      // explicit value. An officer-saved 'Unknown' is intentional (marked
-      // incomplete) and must be preserved — never restore the raw value over it.
+      // Fall back to raw source barangay only if the triaged record has none.
+      // An officer-saved 'Unknown' is intentional and is preserved.
       const resolveRawBarangay = (): string | null => {
         const cleanId = String(report.id || '').trim();
         const rawDigits = cleanId.replace(/^[a-z]+[-_]/i, '');
@@ -360,7 +357,7 @@ export async function fetchReports(): Promise<Report[]> {
         return report;
       }
 
-      // B. For un-triaged records, check Supabase conversations or fb_comments to restore actual classification & urgency
+      // For unreviewed records, check source conversation or comment details
       const cleanId = String(report.id || '').trim();
       const rawDigits = cleanId.replace(/^[a-z]+[-_]/i, '');
       const segments = rawDigits.split('_');

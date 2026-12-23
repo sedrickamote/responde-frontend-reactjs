@@ -6,7 +6,6 @@ import { apiRequest } from '../services/apiClient';
 import { isIncidentIntent, isEmergencyReportIntent, normalizeIntent } from '../utils/intentUtils';
 import { formatReportType, formatReportUrgency } from '../services/incidentService';
 
-// ── Types ──
 export interface BotMessage {
   sender: 'bot' | 'user';
   text: string;
@@ -57,8 +56,8 @@ export const initialBotConversations: BotConversation[] = [];
 const STORAGE_KEY = 'responde_bot_status_overrides_v2';
 const BOT_CONVERSATIONS_CACHE_KEY = 'responde_cached_bot_conversations_v2';
 const INACTIVITY_GAP_MS = 30 * 60 * 1000;
-const POLL_INTERVAL_MS = 60_000; // 60s standard poll interval to reduce server pressure
-const BACKOFF_INTERVAL_MS = 120_000; // 2 min backoff when rate-limited
+const POLL_INTERVAL_MS = 60_000;
+const BACKOFF_INTERVAL_MS = 120_000;
 
 const getInitialOverrides = (): Record<string, 'Incomplete' | 'Complete'> => {
   try {
@@ -110,11 +109,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
   const conversationsRef = useRef(conversations);
   conversationsRef.current = conversations;
 
-  // Local-only operator workflow state (persisted per-browser in localStorage).
-  // This is intentionally NOT the database triage status: BotConversation ids are
-  // session keys (`${psid}_${time}`), not backend `conv-{id}` rows, and the backend
-  // exposes no PATCH endpoint for conversations.status. Persisting across devices
-  // requires a new backend route (e.g. PATCH /api/auth/data/conversations/:id/status).
+  // Local workflow status saved per browser
   const updateConversationStatus = useCallback((id: string, newStatus: 'Incomplete' | 'Complete') => {
     setStatusOverrides((prev) => {
       const updated = { ...prev, [id]: newStatus };
@@ -137,7 +132,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
 
     let data: any[] | null = null;
     try {
-      // 1. Fetch directly from Supabase conversations table
+      // Query recent conversations from database
       const convQuery = supabase
         .from('conversations')
         .select('id, conversation_id, sender_psid, sender_name, user_message, ai_reply, reply_status, provider, timestamp, barangay, incident_type, intent, urgency, needs_review, location_status, status, ml_status')
@@ -153,7 +148,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
         data = [...supaRows].reverse();
         setError(null);
       } else {
-        // Fallback to backend API
+        // Fall back to API endpoint if database query fails
         const json = await apiRequest<{ data?: any[] }>(
           '/api/auth/data/conversations?limit=500',
           {
@@ -168,7 +163,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
     } catch (netErr: any) {
       if (netErr.name === 'AbortError') return;
       console.warn('[BotConversationsContext] Fetch warning:', netErr.message);
-      // Only set error state if we have no conversations yet to prevent screen-blanking
+      // Keep existing conversations displayed if background refresh fails
       setError((prev) => (conversationsRef.current.length === 0 ? (netErr.message || 'Failed to fetch conversations') : prev));
       if (isFirst) setLoading(false);
       return;
@@ -339,7 +334,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
     const schedulePoll = (delay: number) => {
       if (pollTimer) clearTimeout(pollTimer);
       pollTimer = setTimeout(async () => {
-        // Pause polling when browser tab is hidden to save rate limit and bandwidth
+        // Pause polling while tab is in background
         if (document.visibilityState !== 'visible') {
           schedulePoll(POLL_INTERVAL_MS);
           return;
@@ -372,8 +367,7 @@ export function BotConversationsProvider({ children }: { children: ReactNode }) 
     };
   }, [fetchConversations]);
 
-  // Realtime sync: refresh shortly after inserts/updates (new messages, NLP
-  // completions, reply deliveries). The 60s poll above stays as fallback.
+  // Refresh conversations when new messages or updates arrive in realtime
   useEffect(() => {
     const controller = new AbortController();
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;

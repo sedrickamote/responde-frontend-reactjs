@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// -- Debug check on startup (only in development) --
+// Debug check during development
 if (import.meta.env.DEV) {
   if (!supabaseUrl || supabaseUrl === 'undefined') {
     console.error('[Supabase] MISSING: VITE_SUPABASE_URL is not set in your .env file');

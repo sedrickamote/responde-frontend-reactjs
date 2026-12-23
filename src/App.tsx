@@ -14,7 +14,7 @@ import Layout from './components/Layout';
 import PageLoader from './components/PageLoader';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Lazy-loaded pages — downloaded only when the user navigates to them
+// Lazy-loaded pages so each route chunk is fetched on demand
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Settings = lazy(() => import('./pages/Settings'));
 const IncidentReports = lazy(() => import('./pages/IncidentReports'));
@@ -23,7 +23,7 @@ const ScraperFeed = lazy(() => import('./pages/ScraperFeed'));
 const GeospatialMap = lazy(() => import('./pages/GeospatialMap'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 
-// Scoped admin providers — mounted only after authentication to avoid background polling on public pages
+// Mount admin contexts only after auth to avoid polling on public pages
 function AdminLayout() {
   return (
     <NotificationProvider>
@@ -36,7 +36,7 @@ function AdminLayout() {
   );
 }
 
-// Redirect already-logged-in users away from /login to /dashboard
+// Send signed-in users straight to the dashboard
 function LoginRoute() {
   const { user } = useAuth();
   if (user) return <Navigate to="/dashboard" replace />;
@@ -48,7 +48,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Public routes — no login required */}
+          {/* Public routes */}
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<LoginRoute />} />
           <Route path="/register" element={<Register />} />
@@ -56,7 +56,7 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfUse />} />
 
-          {/* Protected admin routes — require valid session cookie */}
+          {/* Protected admin routes */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
               <Route path="/dashboard" element={

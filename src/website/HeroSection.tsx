@@ -40,20 +40,20 @@ export default function HeroSection() {
       id="hero"
       className="relative min-h-screen flex flex-col justify-center items-center text-center px-6 pt-32 pb-20 bg-[#0B0F17] border-b border-white/8 text-[#F5F5F7] overflow-hidden select-none"
     >
-      {/* ── Background Image with Atmospheric Overlays ── */}
+      {/* Background image and gradient overlays */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
         <img
           src="/RespondeBG.jpg"
           alt="Emergency disaster response"
           className="w-full h-full object-cover object-center lg:object-[center_30%] filter brightness-95 contrast-100"
         />
-        {/* Apple-grade soft atmospheric gradient overlays */}
+        {/* Soft gradient overlay */}
         <div className="absolute inset-0 bg-linear-to-b from-[#0B0F17]/70 via-black/30 to-[#0B0F17]/90" />
       </div>
 
-      {/* ── Hero Content ── */}
+      {/* Hero content */}
       <div ref={heroContentRef} className="relative z-10 max-w-3xl mx-auto space-y-6">
-        {/* ── Headline with BlurText & Apple Optical Sizing ── */}
+        {/* Headline */}
         <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.035em] text-[#F5F5F7] leading-[1.08] drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)] flex flex-col items-center justify-center gap-1 sm:gap-2">
           <BlurText
             text="The Line Between"
@@ -74,7 +74,7 @@ export default function HeroSection() {
           />
         </h1>
 
-        {/* ── Apple-tuned Body Copy ── */}
+        {/* Subtitle */}
         <BlurText
           text="When chaos strikes a barangay, seconds become the difference between loss and rescue. RESPONDE ensures every cry for help reaches the right hands — instantly, accurately, and without fail."
           delay={40}
@@ -84,7 +84,7 @@ export default function HeroSection() {
           as="p"
         />
 
-        {/* ── Apple Action Button with Spring Feedback ── */}
+        {/* Primary CTA button */}
         <div className="flex justify-center pt-3 sm:pt-4">
           <a
             href="#about"

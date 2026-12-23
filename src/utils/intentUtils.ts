@@ -1,9 +1,6 @@
 /**
- * src/utils/intentUtils.ts
+ * Intent categorization helpers for Messenger Bot and Scraper Feed streams.
  *
- * Canonical intent categorization for Responde incoming streams (Messenger Bot & Scraper Feed).
- *
- * Tab definitions:
  * - Incidents: Emergency Report, Resource Request
  * - All Logs / All Posts: Casual or Greeting, Other, Feedback or Thanks, Status Inquiry
  */

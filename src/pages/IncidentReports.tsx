@@ -38,12 +38,10 @@ export const BASE_INCIDENT_TYPES = [
 ] as const;
 
 
-// ── Perfectly Aligned Datetime Component (Apple Tabular Layout) ──
+// Format timestamp with fixed-width tabular figures
 function AlignedTableTime({ rawTime }: { rawTime?: string }) {
   if (!rawTime) return <span className="text-slate-400 dark:text-slate-500">—</span>;
 
-  // Match: (date part) (time part) (AM/PM)
-  // e.g. "10/31 6:32 PM", "10/31 12:20 PM", "1/5 9:00 AM"
   const match = rawTime.trim().match(/^(.*?)\s+(\d{1,2}:\d{2}(?::\d{2})?)\s*([AaPp][Mm])$/);
   if (!match) {
     return <span className="font-mono tabular-nums">{rawTime}</span>;
@@ -72,13 +70,11 @@ function AlignedTableTime({ rawTime }: { rawTime?: string }) {
 }
 
 
-// ── Apple Design Spring Physics & Ease curves ──
+// Animation transition settings
 const APPLE_SLIDE_SPRING = { type: 'spring', stiffness: 380, damping: 36, mass: 0.9 } as const;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-
-
-// ── Pagination Component (Apple Pager Style) ──
+// Table pagination controls
 function Pagination({ currentPage, totalPages, onPageChange, sortMode, onSortChange }: { currentPage: number; totalPages: number; onPageChange: (page: number) => void; sortMode: TableSortMode; onSortChange: (mode: TableSortMode) => void }) {
   const safeTotal = Math.max(totalPages, 1);
   const getPages = () => {
@@ -191,7 +187,6 @@ export default function IncidentReports() {
   const [sortMode, setSortMode] = useState<TableSortMode>('latest');
   const loadError = reportsError;
 
-  // ── Toast State ──
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastIdRef = useRef(0);
   const showToast = (message: string, type: Toast['type'] = 'success') => {
@@ -231,7 +226,7 @@ export default function IncidentReports() {
     }
   };
 
-  // The shared modal closes itself with an exit animation, then calls this to clear state.
+  // Clear review state when modal closes
   const closeReview = () => {
     setReviewingReport(null);
   };
@@ -281,8 +276,7 @@ export default function IncidentReports() {
         setActiveTab(isReportIncomplete(match) ? 'incomplete' : 'under_review');
       }
 
-      // Quietly strip focus param from browser address bar without triggering React Router re-render
-      // This prevents the incomplete report modal from popping up again if the officer manually refreshes the page
+      // Remove focus param from address bar so page refresh does not re-open modal
       try {
         const currentUrl = new URL(window.location.href);
         if (currentUrl.searchParams.has('focus')) {
@@ -290,9 +284,7 @@ export default function IncidentReports() {
           const cleanPath = currentUrl.pathname + (currentUrl.search ? currentUrl.search : '');
           window.history.replaceState(null, '', cleanPath);
         }
-      } catch {
-        // ignore fallback
-      }
+      } catch {}
     }
   }, [urlFocus, reports]);
 
@@ -382,8 +374,7 @@ export default function IncidentReports() {
   }, [reports]);
 
 
-  // Keep the original row around so the shared modal can trigger a restore,
-  // then open the modal on the CURRENT tab (no navigation).
+  // Keep the original report reference so the review modal can restore on the current tab
 
 
   const getReportDateString = (r: Report): string | null => {
@@ -439,7 +430,7 @@ export default function IncidentReports() {
       if (activeTab === 'under_review') {
         const isUnderReviewOrPending = r.status === 'under_review' || r.status === 'pending';
         if (!isUnderReviewOrPending) return false;
-        // Incomplete reports (Unknown barangay) always belong in the Incomplete tab
+        // Incomplete reports belong in the Incomplete tab
         if (isReportIncomplete(r)) return false;
       } else if (activeTab === 'incomplete') {
         const isUnderReviewOrPending = r.status === 'under_review' || r.status === 'pending';
@@ -510,8 +501,7 @@ export default function IncidentReports() {
     return 0;
   };
 
-  // Master table ordering: Latest = most recently created first,
-  // Authorized = most recently accepted (verified / resolved) first.
+  // Sort reports: latest created or most recently accepted
   const orderedReports = useMemo(() => {
     const list = [...filteredReports];
     if (sortMode === 'authorized') {
@@ -671,7 +661,7 @@ export default function IncidentReports() {
       </div>
 
       <StaggerContainer className="flex flex-col flex-1 min-h-0 space-y-3 sm:space-y-3.5 w-full h-full max-w-[1600px] mx-auto">
-        {/* ── Top Page Header with Integrated Segmented Tabs ── */}
+        {/* Page header and status tabs */}
         <StaggerItem>
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 shrink-0">
@@ -688,7 +678,7 @@ export default function IncidentReports() {
               </div>
             </div>
 
-            {/* ── Tabs (Apple macOS Segmented Control — fits to top on desktop/tablet, smooth horizontal swipe on mobile) ── */}
+            {/* Status tabs */}
             <div className="overflow-x-auto scrollbar-none -mx-1 px-1 py-0.5 shrink-0">
               <div className="p-1 bg-slate-200/60 dark:bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-200/60 dark:border-white/5 inline-flex items-center gap-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]">
                 {tabs.map((tab) => {
@@ -729,7 +719,7 @@ export default function IncidentReports() {
           </div>
         </StaggerItem>
 
-        {/* ── Filter Bar & Bulk Actions ── */}
+        {/* Filter bar */}
         <StaggerItem className="relative z-40">
           <div className="relative z-40 flex flex-col gap-2.5 shrink-0">
         <div className="relative z-40 backdrop-blur-xl bg-white/80 dark:bg-[#111827]/80 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-3 sm:p-3.5 shrink-0">
@@ -846,7 +836,7 @@ export default function IncidentReports() {
           </div>
         </StaggerItem>
 
-        {/* ── Table (Soft UI Evolution Data Table) ── */}
+        {/* Incident reports table */}
         <StaggerItem className="w-full flex-1 lg:min-h-0 flex flex-col">
           <div className="relative z-10 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col flex-1 lg:min-h-0">
         {/* Mobile Incident Cards (< sm) */}
@@ -1166,7 +1156,7 @@ export default function IncidentReports() {
         </StaggerItem>
       </StaggerContainer>
 
-      {/* â”€â”€ Review & Verify Modal (shared â€” stays on the current tab) â”€â”€ */}
+      {/* Review and verify modal */}
       {reviewingReport && (
         <ReportReviewModal
           key={reviewingReport.id}

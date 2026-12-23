@@ -1,7 +1,6 @@
-// src/data/talisay-barangays.ts
-// Official Philippine administrative boundaries for Talisay, Batangas
-// Sourced from PSA/NAMRIA PSGC data via faeldon/philippines-json-maps (Dec 2023 release)
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Administrative boundaries for Talisay, Batangas.
+ */
 
 import type { BarangayFeatureCollection } from '../types/geospatial';
 

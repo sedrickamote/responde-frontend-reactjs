@@ -72,13 +72,7 @@ const SUN_BTN_VARIANTS: Variants = {
 
 type TabKey = 'profile' | 'team' | 'security' | 'preferences';
 
-/**
- * Tailored micro-animations for each tab based on its iconic personality:
- * - Profile (User): Buoyant upward head-nod & avatar scale
- * - Team (Shield): Sturdy protective deflective pop & tilt
- * - Security (Lock): Tactile mechanical padlock click & shackle wiggle
- * - Preferences (Bell): Authentic chime bell ringing from top apex
- */
+// Micro-animations for settings tab icons
 const TAB_ICON_ANIMATIONS: Record<TabKey, { rest: Record<string, any>; hover: Record<string, any> }> = {
   profile: {
     rest: { scale: 1, y: 0 },
@@ -125,7 +119,7 @@ type AuditEntry = {
   timestamp: string;
 };
 
-/* Calm, low-saturation neutral badges with micro-dot indicator */
+// Audit action badge styles
 const AUDIT_META: Record<
   AuditAction,
   { label: string; dotColor: string; badgeClasses: string }
@@ -187,13 +181,7 @@ const formatRelative = (iso: string) => {
   return formatPhilippineDateTime(iso, { includeYear: true });
 };
 
-/* =========================================================================
-   CLEAN MINIMALIST SOFT UI BUILDING BLOCKS
-   ========================================================================= */
-
-/**
- * SoftCard: Clean surface card with subtle border and soft ambient shadow.
- */
+// Card container with subtle shadow and border
 function SoftCard({
   children,
   className = '',
@@ -210,9 +198,7 @@ function SoftCard({
   );
 }
 
-/**
- * CleanButton: Tactile Apple-grade button with subtle borders, elevation lift, and tactile feedback (NO tilt).
- */
+// Button component with multiple style variants
 function CleanButton({
   variant = 'primary',
   icon: Icon,
@@ -257,9 +243,7 @@ function CleanButton({
   );
 }
 
-/**
- * SoftToggle: Apple-style fluid spring toggle switch.
- */
+// Toggle switch input
 function SoftToggle({
   checked,
   onChange,
@@ -292,12 +276,9 @@ function SoftToggle({
   );
 }
 
+/** Role badge pill with status dot. */
 /**
- * UserRoleBadge: Clean, low-saturation pill badge with a subtle 6px status dot.
- */
-/**
- * TeamMemberAvatar: Robust avatar component with error fallback and referrerPolicy.
- * Prevents broken image icons if Google CDN blocks referrers or if a stored image URL expires/404s.
+ * User avatar with fallback when remote images fail to load.
  */
 function TeamMemberAvatar({
   avatarUrl,
@@ -357,9 +338,7 @@ function UserRoleBadge({ role }: { role: string }) {
   );
 }
 
-/**
- * AuditActionBadge: Neutral pill badge with a 6px semantic color indicator dot.
- */
+/** Audit action badge pill. */
 function AuditActionBadge({ action }: { action: AuditAction }) {
   const meta = AUDIT_META[action] || {
     label: action,
@@ -984,11 +963,11 @@ export default function Settings() {
     <div className="settings-soft flex flex-col flex-1 min-h-0 w-full h-full pb-8 md:pb-6">
       <StaggerContainer className="flex flex-col flex-1 min-h-0 space-y-5 sm:space-y-6 w-full">
 
-        {/* ── 1. PAGE HEADER IN WHITE GLASS CONTAINER (ALIGNED NAVIGATION BUTTONS) ── */}
+        {/* Page header and tab navigation */}
         <StaggerItem className="shrink-0 relative z-50 w-full">
           <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl shadow-[0_12px_36px_-8px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6)] p-4 sm:p-5 md:p-6 w-full transition-all duration-300">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              {/* Left: Hamburger + Settings Icon + Title + Subtitle */}
+              {/* Header title */}
               <div className="flex items-center gap-3 shrink-0">
                 {toggleSidebar && (
                   <button
@@ -1027,7 +1006,7 @@ export default function Settings() {
                 </div>
               </div>
 
-              {/* Right: The 4 Navigation Buttons aligned on top */}
+              {/* Navigation tabs */}
               <div className="overflow-x-auto scrollbar-none -mx-1 px-1 py-0.5 shrink-0 max-w-full">
                 <div className="p-1 bg-slate-100/70 dark:bg-white/[0.05] backdrop-blur-xl rounded-2xl border border-slate-200/70 dark:border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] inline-flex items-center gap-1">
                   {settingsTabs.map((tab) => {
@@ -1082,14 +1061,14 @@ export default function Settings() {
           </div>
         </StaggerItem>
 
-        {/* 3. TAB PANELS */}
+        {/* Tab panels */}
 
-        {/* TAB 1: PROFILE */}
+        {/* Profile tab */}
         {activeTab === 'profile' && (
           <StaggerItem>
             <div className="space-y-6">
 
-              {/* 1. Profile Information Card */}
+              {/* Profile information card */}
               <div className="rounded-3xl bg-white/80 dark:bg-[#111827]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02)]">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-white/10">
@@ -1114,9 +1093,9 @@ export default function Settings() {
                   )}
                 </div>
 
-                {/* Body: 40% Profile Area + 60% Details Grid */}
+                {/* Profile summary and details */}
                 <div className="pt-6 flex flex-col md:flex-row items-stretch gap-5 lg:gap-6">
-                  {/* Left Column: Profile Card (40% width with Glass iOS UI) */}
+                  {/* Left column: profile summary */}
                   <div className="w-full md:w-[38%] lg:w-[36%] xl:w-[35%] shrink-0">
                     <div className="h-full rounded-2xl sm:rounded-3xl bg-white/75 hover:bg-white/90 dark:bg-slate-900/60 dark:hover:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 hover:border-slate-300/90 dark:border-white/15 dark:hover:border-white/25 p-5 sm:p-6 grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-4 text-left transition-all duration-200 shadow-[0_4px_20px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:shadow-[0_8px_28px_rgba(0,113,227,0.08),inset_0_1px_1px_rgba(255,255,255,1)]">
                       {/* Avatar */}
@@ -1183,7 +1162,7 @@ export default function Settings() {
                     </div>
                   </div>
 
-                  {/* Right Column: 5 Information Boxes (60% width) */}
+                  {/* Right column: account details */}
                   <div className="flex-1 w-full min-w-0">
                     {isEditingProfile ? (
                       <form onSubmit={handleSaveProfile} className="space-y-3.5">
@@ -1296,7 +1275,7 @@ export default function Settings() {
                         </div>
                       </form>
                     ) : (
-                      /* Viewing Mode: 5 Premium iOS Glass Tiles */
+                      /* Read-only profile fields */
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 h-full">
                         {/* 1. Full Name */}
                         <div className="p-3.5 sm:p-4 rounded-2xl bg-white/75 hover:bg-white/95 dark:bg-slate-900/60 dark:hover:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 hover:border-[#0071E3]/40 dark:border-white/15 dark:hover:border-sky-400/40 shadow-[0_2px_10px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:shadow-[0_6px_20px_rgba(0,113,227,0.1),inset_0_1px_1px_rgba(255,255,255,1)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.06)] transition-all duration-200 hover:-translate-y-0.5 group/tile flex flex-col justify-center">
@@ -1353,7 +1332,7 @@ export default function Settings() {
                 </div>
               </div>
 
-              {/* 2. Separate Danger Zone: Delete Account Card (Minimalist Apple Style with Top Red Gradient) */}
+              {/* Delete account section */}
               <div className="relative overflow-hidden rounded-3xl bg-white/80 dark:bg-[#111827]/80 backdrop-blur-xl border border-rose-200/70 dark:border-rose-900/40 p-6 sm:p-7 shadow-[0_4px_24px_rgba(244,63,94,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200 hover:shadow-[0_8px_30px_rgba(244,63,94,0.06)]">
                 {/* Top Accent Gradient Line in Red/Rose */}
                 <div className="absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-gradient-to-r from-rose-500 via-red-500 to-amber-500 opacity-100" />
@@ -1367,7 +1346,7 @@ export default function Settings() {
                   </p>
                 </div>
 
-                {/* Non-solid Apple Danger Button - completely static trashbin icon with zero hover tilt/scale */}
+                {/* Delete account button */}
                 <button
                   type="button"
                   onClick={openDeleteMyAccountModal}
@@ -1382,7 +1361,7 @@ export default function Settings() {
           </StaggerItem>
         )}
 
-        {/* TAB 2: TEAM & ACCESS (Admin / Super Admin Only) */}
+        {/* Team & Access tab (Admin / Super Admin only) */}
         {activeTab === 'team' && canViewUsers && (
           <StaggerItem>
             <div className="space-y-6">
@@ -1442,7 +1421,7 @@ export default function Settings() {
                   </div>
                 </div>
 
-                {/* Search Bar (Glass iOS Style) */}
+                {/* Search bar */}
                 <div className="pt-4 pb-2">
                   <div className="relative max-w-sm sm:max-w-md group/search">
                     <input
@@ -1476,7 +1455,7 @@ export default function Settings() {
                   </div>
                 )}
 
-                {/* Clean Apple Table */}
+                {/* Users table */}
                 <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/50 dark:bg-slate-900/40">
                   <table className="w-full text-xs sm:text-sm text-left border-separate border-spacing-0">
                     <thead className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200/70 dark:border-white/10">
@@ -1773,7 +1752,7 @@ export default function Settings() {
           </StaggerItem>
         )}
 
-        {/* TAB 3: SECURITY */}
+        {/* Security tab */}
         {activeTab === 'security' && (
           <StaggerItem>
             <div className="w-full space-y-6">
@@ -1913,7 +1892,7 @@ export default function Settings() {
                       </div>
                     </div>
 
-                    {/* Right Column: iOS Frosted Credential Guidelines Card */}
+                    {/* Password guidelines */}
                     <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/5 space-y-3.5 shadow-2xs">
                       <div className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
                         <div className="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
@@ -1948,7 +1927,7 @@ export default function Settings() {
           </StaggerItem>
         )}
 
-        {/* TAB 4: PREFERENCES */}
+        {/* Preferences tab */}
         {activeTab === 'preferences' && (
           <StaggerItem>
             <div className="w-full space-y-6">
@@ -2002,7 +1981,7 @@ export default function Settings() {
                     </motion.button>
                   </div>
 
-                  {/* Minimal iOS Hairline Separator */}
+                  {/* Divider */}
                   <div className="h-[1px] w-full bg-slate-200/70 dark:bg-white/10" />
 
                   {/* Push Notifications */}
@@ -2027,7 +2006,7 @@ export default function Settings() {
                     />
                   </div>
 
-                  {/* Minimal iOS Hairline Separator */}
+                  {/* Divider */}
                   <div className="h-[1px] w-full bg-slate-200/70 dark:bg-white/10" />
 
                   {/* Sound Alerts */}
@@ -2052,7 +2031,7 @@ export default function Settings() {
                     />
                   </div>
 
-                  {/* Minimal iOS Hairline Separator */}
+                  {/* Divider */}
                   <div className="h-[1px] w-full bg-slate-200/70 dark:bg-white/10" />
 
                   {/* Live Auto-Refresh */}
@@ -2152,11 +2131,9 @@ export default function Settings() {
 
       </StaggerContainer>
 
-      {/* =========================================================================
-          MODALS & DIALOGS (100% Preserved)
-          ========================================================================= */}
+      {/* Modals */}
 
-      {/* 1. INVITE USER MODAL */}
+      {/* Invite user modal */}
       {inviteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 p-6 sm:p-7 shadow-[0_24px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.7)] space-y-4 relative">
@@ -2263,7 +2240,7 @@ export default function Settings() {
         </div>
       )}
 
-      {/* 2. ROLE EDIT MODAL */}
+      {/* Role edit modal */}
       {roleModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 p-6 sm:p-7 shadow-[0_24px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.7)] space-y-4 relative">
@@ -2351,7 +2328,7 @@ export default function Settings() {
         </div>
       )}
 
-      {/* 3. DELETE USER MODAL */}
+      {/* Delete user modal */}
       {deleteModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 p-6 sm:p-7 shadow-[0_24px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.7)] space-y-4 relative">
@@ -2395,7 +2372,7 @@ export default function Settings() {
         </div>
       )}
 
-      {/* 4. DELETE MY ACCOUNT MODAL (Self-Deletion 2-Step OTP) */}
+      {/* Delete account modal */}
       {deleteSelfModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <motion.div
@@ -2424,7 +2401,7 @@ export default function Settings() {
               </button>
             </div>
 
-            {/* STEP 1: PASSWORD CONFIRMATION */}
+            {/* Step 1: password confirmation */}
             {deleteSelfStep === 'password' && (
               <form onSubmit={handlePasswordConfirmAndRequestOtp} className="space-y-4">
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -2491,7 +2468,7 @@ export default function Settings() {
               </form>
             )}
 
-            {/* STEP 2: EMAIL OTP VERIFICATION */}
+            {/* Step 2: email OTP verification */}
             {deleteSelfStep === 'otp' && (
               <div className="space-y-4">
                 <div className="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 text-blue-900 dark:text-blue-200 text-xs flex items-start gap-2.5">
@@ -2585,7 +2562,7 @@ export default function Settings() {
               </div>
             )}
 
-            {/* STEP 3: SUCCESS STATE */}
+            {/* Step 3: confirmation */}
             {deleteSelfStep === 'success' && (
               <div className="py-6 text-center space-y-3">
                 <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs">
@@ -2607,7 +2584,7 @@ export default function Settings() {
         </div>
       )}
 
-      {/* 5. SIGN OUT MODAL */}
+      {/* Sign out modal */}
       <SignOutModal
         isOpen={signOutModalOpen}
         onClose={() => !isSigningOut && setSignOutModalOpen(false)}

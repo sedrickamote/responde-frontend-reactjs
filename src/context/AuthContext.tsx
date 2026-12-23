@@ -17,7 +17,6 @@ import {
   setStoredUser,
 } from '../services/authService';
 
-// -- Context shape --
 interface AuthContextValue {
   /** Currently authenticated user, or null if not logged in */
   user: AuthUser | null;
@@ -58,7 +57,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// -- Provider --
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<AuthUser | null>(() => getStoredUser());
   const [isLoading, setIsLoading] = useState<boolean>(() => !getStoredUser());
@@ -92,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [setUser]);
 
-  // On app boot: validate/refresh session with the backend.
+  // Check existing session on load
   useEffect(() => {
     refreshUser().finally(() => setIsLoading(false));
   }, [refreshUser]);
@@ -157,7 +155,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// -- Hook --
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {

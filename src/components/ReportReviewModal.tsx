@@ -20,13 +20,10 @@ export interface ReportReviewModalProps {
   onClose: () => void;
 }
 
-/**
- * Restores a rejected report back to the review queue.
- * Shared by the review modal and the reports table (which passes its own notify).
- */
 const APPLE_SPRING = { type: 'spring', stiffness: 340, damping: 34, mass: 0.8 } as const;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-// ── Animation presets (Apple HIG & Emil Kowalski craft bar) ──
+
+// Modal transition settings
 const backdropVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1 },
@@ -45,14 +42,13 @@ const MODAL_TRANSITION = {
   y: { type: 'spring', stiffness: 220, damping: 26, mass: 0.8 },
 } as const;
 
-// ── Toast Type ──
 export interface Toast {
   id: number;
   message: string;
   type: 'success' | 'error' | 'info';
 }
 
-// ── Toast Item Component (Apple Floating Notification) ──
+// Toast notification component
 export function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), 3500);
@@ -92,7 +88,7 @@ export function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: 
   );
 }
 
-// ── Review Modal Scrollable Barangay Select ──
+// Scrollable barangay selector
 interface BarangaySelectProps {
   value: string;
   onChange: (value: string) => void;
@@ -258,9 +254,7 @@ function BarangaySelect({ value, onChange, options }: BarangaySelectProps) {
     }
   };
 
-// Status badge for the review modal. Mirrors the reports table badge, except
-// the table version also keys off the active tab — inside the modal only the
-// incomplete rule applies, which matches what the table shows for these reports.
+// Status badge for the review modal, using the same incomplete check as the table
 function getModalStatusBadge(status: Report['status'], isIncomplete: boolean) {
   if (isIncomplete && (status === 'pending' || status === 'under_review')) {
     return (
@@ -305,7 +299,7 @@ function getModalStatusBadge(status: Report['status'], isIncomplete: boolean) {
   }
 }
 
-// Builds the review form's initial values from the report (previously done in openReview).
+// Build initial form values from the selected report
 function buildInitialEditForm(report: Report): Partial<Report> {
   const initialType = (!report.type || report.type.toLowerCase() === 'unclassified' || report.type.toLowerCase() === 'none') ? 'Unknown' : report.type;
   const rawAction = report.action || '';
@@ -327,7 +321,6 @@ export default function ReportReviewModal({ report, onClose }: ReportReviewModal
   const navigate = useNavigate();
   const [open, setOpen] = useState(true);
   const requestClose = () => setOpen(false);
-  // ── Toast State ──
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastIdRef = useRef(0);
   const showToast = (message: string, type: Toast['type'] = 'success') => {
@@ -356,8 +349,7 @@ export default function ReportReviewModal({ report, onClose }: ReportReviewModal
   const incompletePanelRef = useRef<HTMLDivElement>(null);
   const rejectReasonSelectRef = useRef<HTMLSelectElement>(null);
 
-  // The action panels render inside the scrollable modal body, below the fold.
-  // Bring the opened panel into view so the footer buttons visibly do something.
+  // Scroll selected action panel into view
   useEffect(() => {
     if (showRejectPanel) {
       rejectPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -371,11 +363,10 @@ export default function ReportReviewModal({ report, onClose }: ReportReviewModal
     }
   }, [showIncompletePanel]);
 
-  // ── Validation State ──
   const [coordError, setCoordError] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
-  // ── Incomplete detection for review modal ──
+  // Check if report is incomplete
   const isModalReportIncomplete = useMemo(() => {
     if (!report) return false;
     const b = (editForm.barangay !== undefined ? editForm.barangay : report.barangay) || '';
@@ -390,7 +381,7 @@ export default function ReportReviewModal({ report, onClose }: ReportReviewModal
     return getIncompleteReasons({ barangay: b, type: t });
   }, [report, editForm.barangay, editForm.type]);
 
-  // ── Bot conversation thread for the review modal ──
+  // Conversation message thread for review
   const { conversations: botConversations } = useBotConversations();
   const isBotReport = report?.source === 'Bot';
   const isScraperReport = report?.source === 'Scraper';
@@ -504,7 +495,7 @@ export default function ReportReviewModal({ report, onClose }: ReportReviewModal
   const handleVerify = async () => {
     if (!report || !editForm) return;
 
-    // Guard: Report must be complete before it can be verified
+    // Verification requires complete report details
     const currentBarangay = (editForm.barangay || report.barangay || '').trim();
     const currentType = (editForm.type || report.type || '').trim();
     if (isReportIncomplete({ barangay: currentBarangay, type: currentType })) {

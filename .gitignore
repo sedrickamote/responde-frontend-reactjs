@@ -26,3 +26,6 @@ dist-ssr
 
 # Staged backend migration (belongs in responde-core-api, not this repo)
 20261103_add_conversations_fb_comments_to_realtime.sql
+
+# Local AI agent skills
+.agents/skills/

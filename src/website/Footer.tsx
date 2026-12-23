@@ -47,14 +47,14 @@ export default function Footer() {
       id="footer"
       className="relative w-full bg-[#080B11] text-[#A1A1A6] border-t border-white/8 selection:bg-slate-700 selection:text-white select-none"
     >
-      {/* ── Apple Ambient Subtle Gradient Horizon ── */}
+      {/* Top gradient border */}
       <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-white/2 to-transparent pointer-events-none" />
 
       <div
         ref={contentRef}
         className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-12 pb-10 sm:pt-16 sm:pb-12"
       >
-        {/* ── Responsive Multi-Column Layout ── */}
+        {/* Multi-column footer links */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Column 1: Brand & Identity */}
           <div className="space-y-4 lg:col-span-3">
@@ -226,10 +226,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ── Hairline Divider ── */}
+        {/* Divider */}
         <div className="border-t border-white/[0.07] my-8 sm:my-9" />
 
-        {/* ── Bottom Bar ── */}
+        {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#86868B]">
           <p className="text-center sm:text-left font-normal">
             © 2026 RESPONDE. All rights reserved. Municipality of Talisay, Batangas.

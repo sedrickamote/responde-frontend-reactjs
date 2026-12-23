@@ -1,6 +1,6 @@
-// src/context/ReportsContext.tsx
-// Unified state and live synchronization between IncidentReports, GeospatialMap, and Analytics
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Shared reports context and live synchronization.
+ */
 
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import {
@@ -59,7 +59,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
     const handleIncomingReports = useCallback((liveData: Report[]) => {
         if (!Array.isArray(liveData)) return;
 
-        // If not initial mount, check for newly arrived high-urgency Search & Rescue reports
+        // Check for new urgent reports that arrived after initial load
         if (!isFirstLoadRef.current) {
             const known = knownReportIdsRef.current;
             liveData.forEach((r) => {
@@ -93,7 +93,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
             });
         }
 
-        // Cache known IDs and update state
+        // Update cache and state
         knownReportIdsRef.current = new Set(liveData.map((r) => r.id));
         isFirstLoadRef.current = false;
         try {
@@ -136,7 +136,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
 
         initialLoad();
 
-        // Debounce live database refresh to avoid rapid-fire API request storms during scraper batches
+        // Debounce refreshes to prevent rapid re-fetches during bulk updates
         let refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null;
         const debouncedRefresh = () => {
             if (refreshDebounceTimer) clearTimeout(refreshDebounceTimer);
@@ -145,7 +145,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
             }, 1200);
         };
 
-        // Subscribe to live database changes across conversations, fb_comments, and incident_reports
+        // Listen for database updates
         const unsubscribe = subscribeToReports(() => {
             debouncedRefresh();
         });
@@ -158,13 +158,12 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
     }, [refreshReports, handleIncomingReports]);
 
     const updateReport = useCallback(async (id: string, updates: Partial<Report>): Promise<boolean> => {
-        // 1. Optimistic update: instantly reflects in IncidentReports, GeospatialMap, Dashboard
+        // Optimistic update so changes reflect immediately across views
         setReports((prev) =>
             prev.map((r) => (r.id === id ? { ...r, ...updates } : r))
         );
 
-        // 2. Persist to database; on failure, re-fetch server truth to roll back
-        // the optimistic update so the UI never shows a triage that wasn't saved.
+        // Persist to database; re-fetch on failure to roll back the optimistic update
         try {
             const ok = await updateIncidentReport(id, updates);
             if (!ok) {
@@ -183,7 +182,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
     const contextUpdateReport = updateReport;
 
     const bulkUpdateReports = useCallback(async (ids: string[], status: ReportStatus, action?: string): Promise<boolean> => {
-        // 1. Optimistic update
+        // Optimistic update
         setReports((prev) =>
             prev.map((r) =>
                 ids.includes(r.id)
@@ -192,8 +191,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
             )
         );
 
-        // 2. Persist to database; on failure, re-fetch server truth to roll back
-        // the optimistic update so the UI never shows a triage that wasn't saved.
+        // Persist to database; re-fetch on failure to roll back the optimistic update
         try {
             const ok = await bulkUpdateIncidentReports(ids, status, action);
             if (!ok) {

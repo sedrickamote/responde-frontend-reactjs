@@ -51,11 +51,11 @@ const INITIAL_LAYERS: MapLayerState = {
   dispatchArcs: true,
 };
 
-// ── Soft UI Evolution / Emil Kowalski Spring & Panel Transitions ──
+// Animation and transition settings
 const SOFT_SPRING = { type: 'spring', stiffness: 240, damping: 26, mass: 0.9 } as const;
 const PANEL_TRANSITION = { duration: 0.38, ease: [0.16, 1, 0.3, 1] } as const;
 
-// Standard Line Icons for Incident Types
+// Icons by incident type
 const TYPE_ICONS: Record<string, React.ReactNode> = {
   'Search & Rescue': <Siren className="w-4 h-4 stroke-[1.75]" />,
   'Medical': <HeartPulse className="w-4 h-4 stroke-[1.75]" />,
@@ -63,7 +63,7 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
   'Infrastructure': <HardHat className="w-4 h-4 stroke-[1.75]" />,
 };
 
-// Calm, non-glaring pastel tones
+// Category badge colors
 const CATEGORY_STYLES: Record<string, { text: string; bg: string; border: string }> = {
   'Search & Rescue': {
     text: 'text-rose-600 dark:text-rose-400',
@@ -87,7 +87,7 @@ const CATEGORY_STYLES: Record<string, { text: string; bg: string; border: string
   },
 };
 
-// Semantic Micro-Dot Urgency Badges (Calm, non-glaring)
+// Urgency badge styles
 const URGENCY_BADGES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
   'Critical': {
     bg: 'bg-purple-100 dark:bg-purple-900/30',
@@ -115,7 +115,7 @@ const URGENCY_BADGES: Record<string, { bg: string; text: string; border: string;
   },
 };
 
-// Parse "lat, lng" or "lng, lat" → [lng, lat] for MapLibre
+// Parse coordinates to [lng, lat]
 function parseCoords(coords: string): [number, number] | null {
   if (!coords || typeof coords !== 'string') return null;
   const parts = coords.split(',').map((s) => parseFloat(s.trim()));
@@ -134,7 +134,6 @@ function parseCoords(coords: string): [number, number] | null {
   return null;
 }
 
-// ── Soft Card Shell Component ──
 function SoftPanel({
   children,
   className = '',
@@ -151,7 +150,7 @@ function SoftPanel({
   );
 }
 
-// ── Sub-components ──
+// Sub-components
 
 function IncidentListItem({ report, index, onClick }: { report: Report; index: number; onClick: () => void }) {
   const badge = URGENCY_BADGES[report.urgency] || URGENCY_BADGES['Low'];
@@ -192,7 +191,7 @@ function IncidentListItem({ report, index, onClick }: { report: Report; index: n
         </span>
       </div>
 
-      {/* Quoted description snippet in soft speech well */}
+      {/* Report description snippet */}
       {report.description && (
         <div className="rounded-xl px-3 py-2 bg-slate-50/90 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5">
           <p className="text-[11.5px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
@@ -325,7 +324,7 @@ function BarangayDetailCard({ name, reports, onClose, onViewList }: {
           </div>
         </div>
 
-        {/* Category Breakdown with Soft Visual Progress Bars */}
+        {/* Category breakdown bars */}
         <div>
           <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">By Emergency Category</p>
           <div className="space-y-2">
@@ -495,12 +494,12 @@ function IncidentDetailCard({
               {report.status === 'verified'
                 ? '✓ Verified by Officer'
                 : report.status === 'under_review'
-                ? 'Under Review'
-                : report.status === 'pending'
-                ? 'Pending'
-                : report.status === 'resolved'
-                ? 'Resolved'
-                : report.status}
+                  ? 'Under Review'
+                  : report.status === 'pending'
+                    ? 'Pending'
+                    : report.status === 'resolved'
+                      ? 'Resolved'
+                      : report.status}
             </span>
           </div>
         </div>
@@ -614,16 +613,14 @@ function IncompleteListItem({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className="relative shrink-0">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shadow-2xs ${
-              isBot
-                ? 'bg-blue-600 text-white'
-                : 'bg-sky-600 text-white'
-            }`}>
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shadow-2xs ${isBot
+              ? 'bg-blue-600 text-white'
+              : 'bg-sky-600 text-white'
+              }`}>
               {initials}
             </div>
-            <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center border border-white dark:border-slate-800 text-[7px] ${
-              isBot ? 'bg-blue-600 text-white' : 'bg-sky-600 text-white'
-            }`}>
+            <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center border border-white dark:border-slate-800 text-[7px] ${isBot ? 'bg-blue-600 text-white' : 'bg-sky-600 text-white'
+              }`}>
               {isBot ? <Bot className="w-2 h-2" /> : <MessageSquare className="w-2 h-2" />}
             </div>
           </div>
@@ -657,11 +654,10 @@ function IncompleteListItem({
           return (
             <span
               key={reason}
-              className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${
-                isUnknownBarangay
-                  ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-500/20'
-                  : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-500/20'
-              }`}
+              className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${isUnknownBarangay
+                ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-500/20'
+                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-500/20'
+                }`}
             >
               {isUnknownBarangay ? (
                 <MapPinOff className="w-2.5 h-2.5 text-rose-500 shrink-0" />
@@ -781,7 +777,7 @@ function IncidentSidebarContent({
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
       className="w-full h-full flex flex-col overflow-hidden min-h-0 bg-slate-50/60 dark:bg-[#0f172a]/60"
     >
-      {/* ── Header: Live Dispatch Feed ── */}
+      {/* Drawer header */}
       <div className="flex items-center justify-between px-3.5 py-3 border-b border-slate-200/50 dark:border-white/5 shrink-0 bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative flex h-2 w-2 shrink-0">
@@ -813,17 +809,16 @@ function IncidentSidebarContent({
         </button>
       </div>
 
-      {/* ── Segmented Control & Integrated Utility Strip ── */}
+      {/* Tab switcher and source filters */}
       <div className="p-2.5 border-b border-slate-200/50 dark:border-white/5 bg-white/40 dark:bg-[#0f172a]/40 shrink-0 space-y-2">
         <div className="relative p-0.5 bg-slate-200/60 dark:bg-slate-800/80 rounded-xl flex items-center gap-0.5 text-xs font-medium">
           <button
             type="button"
             onClick={() => onTabChange('plotted')}
-            className={`group relative flex-1 py-1 px-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none text-[12px] active:scale-[0.98] ${
-              activeSidebarTab === 'plotted'
-                ? 'text-slate-900 dark:text-white font-semibold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
+            className={`group relative flex-1 py-1 px-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none text-[12px] active:scale-[0.98] ${activeSidebarTab === 'plotted'
+              ? 'text-slate-900 dark:text-white font-semibold'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
           >
             {activeSidebarTab === 'plotted' && (
               <motion.div
@@ -835,11 +830,10 @@ function IncidentSidebarContent({
             <MapPin className="w-3.5 h-3.5 relative z-10 text-blue-500" />
             <span className="relative z-10">Plotted</span>
             <span
-              className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full tabular-nums font-semibold ${
-                activeSidebarTab === 'plotted'
-                  ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300'
-                  : 'bg-slate-300/50 dark:bg-slate-700/60 text-slate-600 dark:text-slate-400'
-              }`}
+              className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full tabular-nums font-semibold ${activeSidebarTab === 'plotted'
+                ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300'
+                : 'bg-slate-300/50 dark:bg-slate-700/60 text-slate-600 dark:text-slate-400'
+                }`}
             >
               {count}
             </span>
@@ -847,11 +841,10 @@ function IncidentSidebarContent({
           <button
             type="button"
             onClick={() => onTabChange('incomplete')}
-            className={`group relative flex-1 py-1 px-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none text-[12px] active:scale-[0.98] ${
-              activeSidebarTab === 'incomplete'
-                ? 'text-slate-900 dark:text-white font-semibold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
+            className={`group relative flex-1 py-1 px-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none text-[12px] active:scale-[0.98] ${activeSidebarTab === 'incomplete'
+              ? 'text-slate-900 dark:text-white font-semibold'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
           >
             {activeSidebarTab === 'incomplete' && (
               <motion.div
@@ -863,18 +856,17 @@ function IncidentSidebarContent({
             <AlertTriangle className="w-3.5 h-3.5 relative z-10 text-amber-500" />
             <span className="relative z-10">Incomplete</span>
             <span
-              className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full tabular-nums font-semibold ${
-                activeSidebarTab === 'incomplete'
-                  ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300'
-                  : 'bg-slate-300/50 dark:bg-slate-700/60 text-slate-600 dark:text-slate-400'
-              }`}
+              className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full tabular-nums font-semibold ${activeSidebarTab === 'incomplete'
+                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300'
+                : 'bg-slate-300/50 dark:bg-slate-700/60 text-slate-600 dark:text-slate-400'
+                }`}
             >
               {incompleteReports.length}
             </span>
           </button>
         </div>
 
-        {/* ── Source Filter Utility Strip ── */}
+        {/* Source filter pills */}
         <div className="flex items-center justify-between gap-1 pt-0.5">
           <div className="inline-flex items-center p-0.5 bg-slate-200/50 dark:bg-slate-800/60 rounded-lg">
             {(['all', 'Bot', 'Scraper'] as const).map((src) => {
@@ -884,11 +876,10 @@ function IncidentSidebarContent({
                   key={src}
                   type="button"
                   onClick={() => setSourceFilter(src)}
-                  className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-[6px] transition-all duration-150 cursor-pointer select-none ${
-                    isSelected
-                      ? 'bg-white dark:bg-slate-700 text-[#0071E3] dark:text-sky-300 font-semibold shadow-2xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
+                  className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-[6px] transition-all duration-150 cursor-pointer select-none ${isSelected
+                    ? 'bg-white dark:bg-slate-700 text-[#0071E3] dark:text-sky-300 font-semibold shadow-2xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
                 >
                   {src === 'all' ? (
                     'All'
@@ -910,7 +901,7 @@ function IncidentSidebarContent({
         </div>
       </div>
 
-      {/* ── Body Content ── */}
+      {/* Drawer body */}
       {activeSidebarTab === 'plotted' ? (
         <>
           {/* Plotted Incident List */}
@@ -1041,7 +1032,6 @@ function IncidentSidebarContent({
   );
 }
 
-// ── Soft Segmented Layer Toggle ──
 function LayerToggle({ active, label, activeDot, onClick }: {
   active: boolean;
   label: string;
@@ -1055,26 +1045,23 @@ function LayerToggle({ active, label, activeDot, onClick }: {
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       onClick={onClick}
-      className={`group relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all duration-200 cursor-pointer shrink-0 select-none ${
-        active
-          ? 'bg-white dark:bg-slate-800/90 text-slate-900 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] ring-1 ring-slate-200/80 dark:ring-white/10'
-          : 'text-slate-600 dark:text-slate-400 hover:text-[#0071E3] dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-white/[0.06] hover:shadow-2xs'
-      }`}
+      className={`group relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold tracking-tight transition-all duration-200 cursor-pointer shrink-0 select-none ${active
+        ? 'bg-white dark:bg-slate-800/90 text-slate-900 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] ring-1 ring-slate-200/80 dark:ring-white/10'
+        : 'text-slate-600 dark:text-slate-400 hover:text-[#0071E3] dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-white/[0.06] hover:shadow-2xs'
+        }`}
     >
       <span className="relative flex h-2 w-2 items-center justify-center shrink-0">
         {active && (
           <span
-            className={`absolute inline-flex h-full w-full rounded-full opacity-60 animate-ping ${
-              activeDot.split(' ')[0]
-            }`}
+            className={`absolute inline-flex h-full w-full rounded-full opacity-60 animate-ping ${activeDot.split(' ')[0]
+              }`}
           />
         )}
         <span
-          className={`relative inline-flex h-2 w-2 rounded-full transition-all duration-300 ${
-            active
-              ? `${activeDot} scale-110`
-              : 'bg-slate-300 dark:bg-slate-600 group-hover:bg-[#0071E3] group-hover:scale-110'
-          }`}
+          className={`relative inline-flex h-2 w-2 rounded-full transition-all duration-300 ${active
+            ? `${activeDot} scale-110`
+            : 'bg-slate-300 dark:bg-slate-600 group-hover:bg-[#0071E3] group-hover:scale-110'
+            }`}
         />
       </span>
       <span className="transition-colors duration-200 whitespace-nowrap">{label}</span>
@@ -1082,7 +1069,6 @@ function LayerToggle({ active, label, activeDot, onClick }: {
   );
 }
 
-// ── MDRRMO Talisay HQ Inspector Detail Card ──
 function MdrrmoDetailCard({
   onClose,
   activeTargets,
@@ -1181,15 +1167,12 @@ function MdrrmoDetailCard({
   );
 }
 
-// ── Main Page ──
-
 export default function GeospatialMap() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { reports, updateReport, loading: reportsLoading, error: reportsError, refreshReports } = useReports();
   const { theme } = useTheme();
 
-  // Floating feedback notification toast
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'info' | 'error' } | null>(null);
 
   const showToast = useCallback((text: string, type: 'success' | 'info' | 'error' = 'success') => {
@@ -1251,7 +1234,7 @@ export default function GeospatialMap() {
   const [minDelayDone, setMinDelayDone] = useState(false);
   const loading = reportsLoading || !minDelayDone;
 
-  // 3D Perspective View State & Pitch Listener
+  // 3D perspective mode state
   const [is3DMode, setIs3DMode] = useState(true);
 
   const handleToggle3D = useCallback(() => {
@@ -1535,10 +1518,10 @@ export default function GeospatialMap() {
   return (
     <div className="geospatial-soft flex flex-col flex-1 w-full lg:h-full lg:min-h-0 gap-3 sm:gap-4 relative">
       <StaggerContainer className="flex flex-col flex-1 gap-3 sm:gap-4 w-full lg:h-full lg:min-h-0">
-        {/* ── Floating Command Toolbar Capsule with Soft Header ── */}
+        {/* Map command toolbar */}
         <StaggerItem className="shrink-0 relative z-40">
           <SoftPanel className="p-4 sm:p-5 relative z-40 space-y-4">
-            {/* ── Page Header (Soft UI Evolution) ── */}
+            {/* Page header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-[#0071E3] dark:text-sky-400 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]">
@@ -1555,7 +1538,7 @@ export default function GeospatialMap() {
               </div>
             </div>
 
-            {/* ── Filters & Layer Controls ── */}
+            {/* Filters and layer controls */}
             <div className="pt-3.5 border-t border-slate-200/60 dark:border-white/5 flex flex-col xl:flex-row xl:items-center justify-between gap-3 relative z-40">
               {/* Mobile Header Bar with Toggle & Active Filter Count (< md) */}
               <div className="flex items-center justify-between md:hidden">
@@ -1586,7 +1569,7 @@ export default function GeospatialMap() {
                 )}
               </div>
 
-              {/* Left Side: Segmented Filter Control — collapsible on mobile (< md), always visible on tablet/desktop (>= md) */}
+              {/* Filter controls (collapsible on mobile, always visible on desktop) */}
               <div className={`${mobileFiltersOpen ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-slate-200/60 dark:border-white/5 relative z-40`}>
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 p-1.5 px-2 bg-slate-100/70 dark:bg-white/[0.05] backdrop-blur-xl rounded-2xl border border-slate-200/70 dark:border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] w-full xl:w-auto relative z-40">
                   <div className="col-span-2 sm:col-span-auto flex items-center gap-1.5 px-3 py-1.5 text-[#0071E3] dark:text-sky-400 cursor-default select-none shrink-0">
@@ -1686,11 +1669,10 @@ export default function GeospatialMap() {
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                     onClick={handleToggle3D}
-                    className={`group/btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer shrink-0 select-none ${
-                      is3DMode
-                        ? 'bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-[0_4px_14px_rgba(0,113,227,0.4)] ring-1 ring-[#0071E3]/40'
-                        : 'bg-white/80 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 hover:text-[#0071E3] dark:hover:text-sky-300 ring-1 ring-slate-950/5 dark:ring-white/10 hover:ring-[#0071E3]/25 shadow-xs hover:shadow-[0_2px_10px_rgba(0,113,227,0.18)]'
-                    }`}
+                    className={`group/btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer shrink-0 select-none ${is3DMode
+                      ? 'bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-[0_4px_14px_rgba(0,113,227,0.4)] ring-1 ring-[#0071E3]/40'
+                      : 'bg-white/80 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 hover:text-[#0071E3] dark:hover:text-sky-300 ring-1 ring-slate-950/5 dark:ring-white/10 hover:ring-[#0071E3]/25 shadow-xs hover:shadow-[0_2px_10px_rgba(0,113,227,0.18)]'
+                      }`}
                   >
                     <Box className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:scale-110 text-current" strokeWidth={1.8} />
                     <span className="whitespace-nowrap">{is3DMode ? '3D View' : '2D View'}</span>
@@ -1701,7 +1683,7 @@ export default function GeospatialMap() {
           </SoftPanel>
         </StaggerItem>
 
-        {/* ── Main Canvas: Map + Side Panel ── */}
+        {/* Main map and side drawer */}
         <StaggerItem className="flex-1 min-h-[420px] sm:min-h-[480px] lg:min-h-0 lg:h-full flex flex-row relative">
 
           {/* Desktop Sidebar (inline, animated width & margin) */}
@@ -1774,13 +1756,13 @@ export default function GeospatialMap() {
             )}
           </AnimatePresence>
 
-          {/* Map Shell Container — Elevated Soft Deck Frame */}
+          {/* Map container */}
           <div className="flex-1 min-w-0 h-full bg-white/90 dark:bg-[#111827]/90 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] p-2.5 sm:p-3 flex flex-col overflow-hidden min-h-0 relative transform-gpu border-t-white/80 dark:border-t-white/15">
             <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border border-slate-200/70 dark:border-white/10 shadow-inner bg-slate-100 dark:bg-slate-900">
 
               {/* Floating Top-Left Controls: Horizontal Urgency Legend (on top) & Re-open Drawer (underneath) */}
               <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-2 pointer-events-none">
-                {/* Floating Map Urgency Legend — horizontal on top */}
+                {/* Map urgency legend */}
                 <motion.div
                   layout="position"
                   transition={SOFT_SPRING}
@@ -1804,7 +1786,7 @@ export default function GeospatialMap() {
                   </span>
                 </motion.div>
 
-                {/* Re-open Incidents Drawer Button — underneath the legend when drawer is collapsed */}
+                {/* Re-open drawer button when collapsed */}
                 <AnimatePresence mode="popLayout">
                   {!drawerOpen && (
                     <motion.button
@@ -1884,38 +1866,37 @@ export default function GeospatialMap() {
       </StaggerContainer>
 
       {/* Floating Action Feedback Toast */}
-        <AnimatePresence>
-          {toastMessage && (
-            <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.95 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 left-3 sm:left-auto z-[200] max-w-md flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl shadow-2xl border border-slate-200/80 dark:border-white/15 pointer-events-auto"
-            >
-              <div
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  toastMessage.type === 'success'
-                    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
-                    : toastMessage.type === 'error'
-                    ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]'
-                    : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]'
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 left-3 sm:left-auto z-[200] max-w-md flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl shadow-2xl border border-slate-200/80 dark:border-white/15 pointer-events-auto"
+          >
+            <div
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${toastMessage.type === 'success'
+                ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
+                : toastMessage.type === 'error'
+                  ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]'
+                  : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]'
                 }`}
-              />
-              <span className="text-xs font-medium text-slate-800 dark:text-slate-100 flex-1 leading-snug">
-                {toastMessage.text}
-              </span>
-              <button
-                type="button"
-                onClick={() => setToastMessage(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold px-1 py-0.5 rounded transition-colors cursor-pointer"
-                title="Dismiss"
-              >
-                ✕
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            />
+            <span className="text-xs font-medium text-slate-800 dark:text-slate-100 flex-1 leading-snug">
+              {toastMessage.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold px-1 py-0.5 rounded transition-colors cursor-pointer"
+              title="Dismiss"
+            >
+              ✕
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
